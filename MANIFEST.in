@@ -1,0 +1,5 @@
+include scrollwarp/grid.cpp
+include METHOD.md REPRODUCE.md
+recursive-include examples *.py *.html
+recursive-include results *.csv *.json *.png
+recursive-include tests *.py

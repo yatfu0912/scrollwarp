@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "scrollwarp"
+version = "0.1.0"
+description = "Pull discrete Vesuvius labels between CT scans using a published nonrigid registration"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+dependencies = ["numpy>=1.26", "scipy>=1.11", "zarr>=3.0,<4"]
+
+[project.optional-dependencies]
+examples = ["threadpoolctl>=3", "requests>=2.32", "matplotlib>=3.8"]
+test = ["pytest>=8"]
+
+[project.urls]
+Repository = "https://github.com/yatfu0912/scrollwarp"
+
+[project.scripts]
+scrollwarp = "scrollwarp.__main__:main"
+
+[tool.setuptools]
+packages = ["scrollwarp"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

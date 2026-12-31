@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>ScrollWarp · CT label transfer</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#111c20;color:#e9efed;font:15px/1.6 system-ui,sans-serif}
+main{max-width:1230px;margin:auto;padding:26px 4%}
+header,.tools,.line,footer{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header{padding-bottom:15px;border-bottom:1px solid #415359;letter-spacing:1px}
+header b{font-size:19px}small,footer{font-size:12px;color:#acbec2}
+h1{font-size:clamp(22px,3vw,34px);line-height:1.25;letter-spacing:-.5px;margin:21px 0 8px}
+p{margin:4px 0 18px;color:#b9cbcf}
+button,select{border:1px solid #51666c;border-radius:6px;background:#1b2b31;padding:7px 11px;color:inherit;font:inherit;cursor:pointer}
+button:hover,select:hover{border-color:#7cd4c2}
+button[aria-pressed=true]{background:#baf0df;color:#102925}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #a0d9fa}
+.tools{justify-content:flex-start;gap:8px}
+#language{font-size:13px}
+label{font-size:13px;color:#c4d4d6}
+.panes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:12px 0}
+figure{margin:0}figcaption{font-size:15px;display:flex;justify-content:space-between;align-items:baseline;gap:4px;margin-bottom:7px}
+strong{color:#96e3d0;font-weight:600}
+canvas{width:100%;aspect-ratio:1;display:block;background:#25353b;image-rendering:pixelated;border:1px solid #48585e}
+.line{margin:12px 0;font-variant-numeric:tabular-nums}
+input[type=range]{flex:1;accent-color:#80d9bf;min-width:95px}
+#status{font-weight:600}#caption{font-size:14px}
+#coords{font:13px ui-monospace,monospace;color:#a6bfc6}
+i{width:11px;height:11px;display:inline-block;border-radius:2px;margin-right:5px}
+.key span{margin-right:18px;font-size:14px}
+details{margin-top:20px;padding:12px 0;border-top:1px solid #415359}
+summary{cursor:pointer;color:#c7d8d8}details p{font-size:14px;margin-top:8px}
+footer{margin-top:16px}a{color:#9edcd5} [hidden]{display:none!important}
+@media(max-width:670px){.panes{gap:6px;grid-template-columns:repeat(2,1fr)}figure:first-child{grid-column:1/-1;max-width:55%;margin:auto}figcaption{flex-wrap:wrap;font-size:12px}header small{display:none}button,select{font-size:13px}.key span{font-size:12px;margin-right:9px}}
+</style>
+</head>
+<body>
+<main>
+<header><b>ScrollWarp</b><small>VESUVIUS CHALLENGE  /  CT  ·  M7  ·  R2</small><button id="language"></button></header>
+<h1 data-zh="同一卷紙，兩次掃描" data-en="One scroll, two scans"></h1>
+<p data-zh="把較低解像度掃描的紙面標記，移到另一套掃描的座標。拖動切片，查看哪種方法更貼合紙層。" data-en="Compare the same surface mask transferred from the coarser scan to the finer scan. Move through the slices to inspect alignment."></p>
+<div class="tools">
+<label for="which" data-en="Window" data-zh="測試位置"></label><select id="which"></select>
+<button id="pos" data-en="Example with a gain" data-zh="改善例子"></button>
+<button id="neg" data-en="Example with a loss" data-zh="變差例子"></button>
+</div>
+<div class="line"><span id="coords"></span><span id="status"></span></div>
+<div class="panes">
+<figure><figcaption><span data-en="Target scan" data-zh="目標掃描"></span><small>CT · L2</small></figcaption><canvas width="48" height="48"></canvas></figure>
+<figure><figcaption><span data-en="Affine only" data-zh="僅仿射校正"></span><b id="before"></b></figcaption><canvas width="48" height="48"></canvas></figure>
+<figure><figcaption><span data-en="Full registration" data-zh="完整非線性校正"></span><strong id="after"></strong></figcaption><canvas width="48" height="48"></canvas></figure>
+</div>
+<div class="line">
+<label id="sliceLabel" for="slice"></label><input type="range" min="0" max="47" value="24" id="slice">
+<button id="diff" aria-pressed="true" data-en="Compare masks" data-zh="比較紙面標記"></button>
+<button id="over" aria-pressed="false" data-en="Overlay on CT" data-zh="疊在 CT 上"></button>
+</div>
+<div class="key" id="keys">
+<span><i style="background:#8be1ce"></i><span data-en="Both" data-zh="兩者重合"></span></span>
+<span><i style="background:#fcac72"></i><span data-en="Transferred only" data-zh="只有轉移標記"></span></span>
+<span><i style="background:#7da6fb"></i><span data-en="Target only" data-zh="只有目標標記"></span></span>
+</div>
+<p id="caption"></p>
+<details><summary data-en="How to read this comparison" data-zh="怎樣解讀結果"></summary>
+<p data-en="The two masks were predicted separately with the same m7 surface model. Dice measures how much their marked volumes overlap, from 0 to 1. Each score covers all 48³ voxels, not just this slice. The first panel is the target CT, contrast stretched for viewing. Hatching marks CT outside the one preview chunk. The masks cover the entire window." data-zh="兩組標記來自同一個 m7 紙面模型對兩套掃描的獨立預測。Dice 為兩組標記重疊程度，介乎 0 至 1。每個分數涵蓋 48³ 個體素。第一張圖是經對比度調整的目標 CT，斜紋表示超出預覽範圍，兩組標記仍覆蓋整個測試位置。"></p>
+<p data-en="Each window is checked against a direct spline evaluation. Alignment is a proxy. It does not prove sheet identity, text recovery or training gains. The examples illustrate a gain and a loss on PHerc0841." data-zh="每個位置均與完整逐點計算核對。重疊度只反映對齊情況，無法證明紙層身分、文字復原或訓練效果。兩個例子分別顯示 PHerc0841 重疊度上升及下降的情況。"></p>
+</details>
+<footer><span>G. Angelotti et al. · Vesuvius Challenge · CT Scans of Herculaneum Papyri · cropped CT &amp; m7 overlays</span>
+<span><a href="https://scrollprize.org/data#how-to-cite">Data</a> · <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a> · <a href="https://github.com/ScrollPrize/villa/issues/3213">Villa #3213</a></span>
+</footer></main>
+<script>
+const rows=/* DATA */null;
+const el=id=>document.getElementById(id);
+const canvas=[...document.querySelectorAll("canvas")];
+const zhDefault=location.hash==="#zh"||navigator.language.startsWith("zh");
+let zh=zhDefault, overlay=false, row, ct, bits;
+const number=n=>n===null?"—":n.toFixed(3);
+const decode=v=>Uint8Array.from(atob(v),x=>x.charCodeAt(0));
+const bit=(layer,i)=>{const j=layer*48**3+i;return (bits[j>>3]>>(j&7))&1};
+const tr=(en,tc)=>zh?tc:en;
+function render(){
+ const z=+el("slice").value;
+ el("sliceLabel").textContent=tr("Slice ","切片 ")+(z+1)+" / 48";
+ el("coords").textContent="L2 · Z "+(row.z+z)+"   Y "+row.y+"   X "+row.x;
+ el("before").textContent="Dice "+number(row.affine_dice);
+ el("after").textContent="Dice "+number(row.spline_dice);
+ const delta=row.spline_dice-row.affine_dice;
+ el("status").textContent="Δ Dice  "+(delta>0?"+":"")+delta.toFixed(3);
+ el("status").style.color=delta<0?"#ffba82":"#96e3d0";
+ el("keys").hidden=overlay;
+ el("diff").setAttribute("aria-pressed",String(!overlay));
+ el("over").setAttribute("aria-pressed",String(overlay));
+ const offset=z*48*48;
+ const values=ct.slice(offset,offset+2304).filter(x=>x>0).sort();
+ const lo=values[Math.floor(values.length*.015)]||0, hi=values[Math.floor(values.length*.985)]||255;
+ canvas.forEach((can,layer)=>{
+  const ctx=can.getContext("2d"),pix=ctx.createImageData(48,48);
+  for(let i=0;i<2304;i++){
+   const j=i+offset,gray=Math.min(255,Math.max(0,255*(ct[j]-lo)/Math.max(hi-lo,1)));
+   const a=bit(0,j),b=bit(layer,j),ok=bit(3,j);
+   let rgb=ok?[gray,gray,gray]:((i+Math.floor(i/48))%6<2?[68,82,87]:[43,57,62]);
+   if(layer){
+    if(overlay){if(b)rgb=rgb.map((v,k)=>.58*v+.42*[68,244,201][k])}
+    else rgb=a?(b?[139,225,206]:[125,166,251]):(b?[252,172,114]:[14,23,26]);
+   }
+   pix.data.set([...rgb,255],i*4);
+  }
+  ctx.putImageData(pix,0,0);
+ });
+ el("caption").textContent=(overlay?tr("Green marks the transferred mask. ","綠色為轉移後的紙面標記。"):tr("More overlap gives a higher Dice score. ","重疊度越高，Dice 分數越高。"))+tr("Across this 48³ window, ","在這個 48³ 區塊，兩種校正方法有 ")+row.changed_labels.toLocaleString()+tr(" label values differ between the two maps."," 個體素的標記不同。");
+}
+function show(n){
+ row=rows[n];el("which").value=String(n);ct=decode(row.ct);bits=decode(row.bits);el("slice").value=24;render();
+}
+function language(){
+ document.documentElement.lang=zh?"zh-Hant":"en";
+ el("language").textContent=zh?"English":"繁體中文";
+ document.querySelectorAll("[data-en]").forEach(t=>t.textContent=tr(t.dataset.en,t.dataset.zh));
+}
+const pick=id=>show(rows.findIndex(r=>r.scroll==="PHerc0841"&&r.patch===id));
+if(rows){
+ rows.forEach((r,i)=>el("which").add(new Option(r.scroll+"  /  "+r.patch,String(i))));
+ el("which").onchange=e=>show(+e.target.value);
+ el("pos").onclick=()=>pick("p0026");el("neg").onclick=()=>pick("p0020");
+ el("slice").oninput=render;
+ el("language").onclick=()=>{zh=!zh;language();render()};
+ el("diff").onclick=()=>{overlay=false;render()};
+ el("over").onclick=()=>{overlay=true;render()};
+ language();pick("p0026");
+}else{el("caption").textContent="Run python examples/demo.py --fetch to build this page with public data."}
+</script></body></html>

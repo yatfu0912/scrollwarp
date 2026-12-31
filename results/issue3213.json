@@ -1,0 +1,48 @@
+{
+  "issue": "https://github.com/ScrollPrize/villa/issues/3213",
+  "scope": "Local parser and standalone preprocessing only. No training or upstream edits.",
+  "scroll": "PHerc0841",
+  "patch": "p0026",
+  "moving_volume": "20260319124803",
+  "fixed_volume": "20250821151531",
+  "revision": 2,
+  "source": "surface-m7-L0-th0.2",
+  "origin_zyx": [
+    48,
+    3225,
+    3476
+  ],
+  "shape_zyx": [
+    48,
+    48,
+    48
+  ],
+  "step_zyx": [
+    4,
+    4,
+    4
+  ],
+  "before": {
+    "villa_commit": "9ee16ebed686ee367225fb700c64758f603a9459",
+    "parser": "vesuvius/src/vesuvius/data/affine.py",
+    "parser_sha256": "1c983186f2669f5b6660a5d6aebafd0646af97d613a40d38aa35b648a80634d0",
+    "fit_sha256": "61f199e32bb71b71d916aeb11e4281e347e9ea2a96e29bf8d89dd97ed0f1a323",
+    "unused_object_store_stub": true,
+    "error": "ValueError: Unsupported transform.json schema_version '1.3.0'; expected '1.0.0'"
+  },
+  "after": {
+    "tool": "scrollwarp",
+    "version": "0.1.0",
+    "error": null,
+    "transform_sha256": "61f199e32bb71b71d916aeb11e4281e347e9ea2a96e29bf8d89dd97ed0f1a323",
+    "output": "Zarr v2, labels and valid",
+    "labels_dtype": "uint8",
+    "labels_sha256_c_order": "94c2293dac458f276b6aca27c2bfbd9bd658acd148f8ab17e32b1a05cc0ddd07",
+    "voxels": 110592,
+    "valid": 110592,
+    "nonzero": 35859,
+    "full_spline_evaluations": 125,
+    "mismatched_labels": 0,
+    "mismatched_valid": 0
+  }
+}
