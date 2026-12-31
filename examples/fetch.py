@@ -17,7 +17,9 @@ import tempfile
 
 RESULTS = Path(__file__).resolve().parents[1] / "results"
 SETS = dict(demo="demo_inputs.json", viewer="viewer_inputs.json",
-            surface="surface/surface_inputs.json", ct="ct36/ct_inputs.json")
+            surface="surface/surface_inputs.json", ct="ct36/ct_inputs.json",
+            **{"adjust-demo": "adjust/demo.json", "adjust-pilot": "adjust/pilot.json",
+               "adjust": "adjust/inputs.json"})
 
 
 def manifest(name):

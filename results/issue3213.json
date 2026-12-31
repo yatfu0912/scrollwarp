@@ -32,7 +32,7 @@
   },
   "after": {
     "tool": "scrollwarp",
-    "version": "0.1.0",
+    "version": "0.2.0",
     "error": null,
     "transform_sha256": "61f199e32bb71b71d916aeb11e4281e347e9ea2a96e29bf8d89dd97ed0f1a323",
     "output": "Zarr v2, labels and valid",

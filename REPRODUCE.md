@@ -2,6 +2,14 @@
 
 All commands run from a checkout of ScrollWarp in the environment created in the [quick start](README.md#try-two-real-windows). Shell examples use POSIX syntax. All working files go into `local/` by default. The numerical tests and checks on the included measurements work offline.
 
+**Version 0.2.** This page covers the published transform without local adjustment. The timing tables were rerun after the NumPy memory change. For the first measurement run, see [version 0.1 at its original commit](https://github.com/yatfu0912/scrollwarp/tree/3211fa7fcfbc952ecc177d176f06f9ea98b645d4). Timing fluctuations across runs are expected.
+
+| Additional replay | Instructions |
+| --- | --- |
+| 12 public grids, FÉNIX comparison and memory | [Community benchmark](COMMUNITY.md) |
+| Strict reads and optimizer checks on real data | [Training](TRAINING.md) |
+| Patch-local CT shifts and complete evaluation | [Adjustment](ADJUSTMENT.md) |
+
 ## 1. Run the tests
 
 ```sh
@@ -92,9 +100,9 @@ Take the median of five rotating-order measurements for each block, then the med
 
 | Timed unit | Baseline median | Native median | Median paired ratio |
 | --- | ---: | ---: | ---: |
-| Address grid only, upstream dense volreg | 49.453 ms | 0.734 ms | 67.54× |
-| Address grid only, guarded tangent | 0.999 ms | 0.734 ms | 1.36× |
-| Warm local label read, ScrollWarp dense | 44.068 ms | 5.979 ms | 6.58× |
+| Address grid only, upstream dense volreg | 52.626 ms | 0.822 ms | 63.75× |
+| Address grid only, guarded tangent | 1.094 ms | 0.822 ms | 1.33× |
+| Warm local label read, ScrollWarp dense | 43.771 ms | 6.041 ms | 6.72× |
 
 Address measurements include grid generation and rounding. The separate 36-window read test uses the same Zarr source and gather code for each method. It includes file checks, local chunk reads, decompression and copying the labels. It excludes opening arrays, parsing transforms, verification, network and output writes. Each window has one untimed read per method before five timed reads. Fast labels and bounds must equal dense results on every repetition. The matrix-only read has different geometry and serves only as timing context. [All repeats](results/read/patches.csv)
 

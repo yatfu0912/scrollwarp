@@ -1,0 +1,267 @@
+{
+  "scope": "Independent CPU PyTorch smoke test on transferred m7 predictions. No Villa trainer, manual truth, held-out evaluation or accuracy claim.",
+  "python": "3.12.12",
+  "system": "Darwin",
+  "arch": "arm64",
+  "torch": "2.16.0",
+  "numpy": "2.6.0",
+  "scipy": "1.18.1",
+  "zarr": "3.5.0",
+  "native_loaded": true,
+  "torch_threads": 1,
+  "workers_per_loader": 0,
+  "seed": 3213,
+  "batch_size": 1,
+  "shape_zyx": [
+    32,
+    32,
+    32
+  ],
+  "step_zyx": [
+    4,
+    4,
+    4
+  ],
+  "source_step_zyx": [
+    1,
+    1,
+    1
+  ],
+  "input_set": "viewer",
+  "manifest_sha256": "45f9929a35b2fce2bcd946226e405b264cf9f8c198c542b6ba9d6c5a2bfc4d2b",
+  "agreement": "Exact per-step batch, model and SGD momentum hashes and losses. Ignored logit gradients were zero. Shared records below.",
+  "voxels": 425984,
+  "ignored": 5,
+  "initial_model_sha256": "076647fc4e74c8c412bfc6c56d1e714af80fee16a03b49d6482d19318f340bee",
+  "steps": [
+    {
+      "scroll": "PHerc0841",
+      "patch": "p0017",
+      "origin_zyx": [
+        56,
+        4354,
+        2984
+      ],
+      "known": 32768,
+      "positive": 8394,
+      "ignored": 0,
+      "loss": 0.9362965226173401,
+      "batch_sha256": "c34d4621aa9d3ec3e34fd533fae8558331893e2e6ab3dc1bdd8c1dc8e18f1587",
+      "model_sha256": "ef14537ed09e759ae3ff53c6d3cb0a18fc9ece4155d768d6654a0a24992c85f4",
+      "momentum_sha256": "1a6dc1f44efe8b4345b3c64a7ca8eddbcb4cbe57adcae424796b2b0a7941f11e"
+    },
+    {
+      "scroll": "PHerc0841",
+      "patch": "p0020",
+      "origin_zyx": [
+        182,
+        2722,
+        2863
+      ],
+      "known": 32765,
+      "positive": 6077,
+      "ignored": 3,
+      "loss": 0.9791597723960876,
+      "batch_sha256": "036afae57fdc78251f7b2a7504f3f21b1eebc1a78f5438cf68fd2cb40203e87c",
+      "model_sha256": "898f9c4324c3082fc6d1ef1021c5793e76d59cdc558bf271990e728acec42642",
+      "momentum_sha256": "01d604def5f76d9592386e66ab248d49016d5243775a0d1d565648d99a59165b"
+    },
+    {
+      "scroll": "PHerc0841",
+      "patch": "p0023",
+      "origin_zyx": [
+        55,
+        3112,
+        3732
+      ],
+      "known": 32768,
+      "positive": 6502,
+      "ignored": 0,
+      "loss": 0.9515513181686401,
+      "batch_sha256": "5e0132cb161a9cbd8e8369e43348bc1c4d75126baf4b3d6bb6fbfb1d344d5f0a",
+      "model_sha256": "52bc056b43b71a716e096f8585f30f47dd379abc66b3704fc9d28f520838d858",
+      "momentum_sha256": "701a59d684769b754ff72165f6f8f0d4d22ffb43904adf7122950cd26f9dbc00"
+    },
+    {
+      "scroll": "PHerc0841",
+      "patch": "p0024",
+      "origin_zyx": [
+        61,
+        2485,
+        2490
+      ],
+      "known": 32767,
+      "positive": 28698,
+      "ignored": 1,
+      "loss": 0.5030012130737305,
+      "batch_sha256": "fdb696db8e1e0716b11a1e4808f083319c277d9afb9b9bf6db5c276efea74ef1",
+      "model_sha256": "ea476c44f309dd44d6ab4552a1121a70780e82609bb9442fe5d89069e46458d4",
+      "momentum_sha256": "6cbc70b66d937b790e06b018ac7776b1ba8330d4801c2b74c2b83ba7adf3e1e1"
+    },
+    {
+      "scroll": "PHerc0841",
+      "patch": "p0025",
+      "origin_zyx": [
+        558,
+        2739,
+        2734
+      ],
+      "known": 32767,
+      "positive": 9564,
+      "ignored": 1,
+      "loss": 0.863142192363739,
+      "batch_sha256": "493513527cb88f2cd0c4956b35a47554648f5ac6c70e1992b7c2522d129632ff",
+      "model_sha256": "66c10cfecc61c88afda61b1244d16adfb8ac0db17efe92b77da011b586f87440",
+      "momentum_sha256": "73c1efeebfed62a9faf4e04f8e630f713e26c7765fcbf86d948b00be6844c916"
+    },
+    {
+      "scroll": "PHerc0841",
+      "patch": "p0026",
+      "origin_zyx": [
+        56,
+        3233,
+        3484
+      ],
+      "known": 32768,
+      "positive": 11136,
+      "ignored": 0,
+      "loss": 0.8241296410560608,
+      "batch_sha256": "73432064d5ca71393de47e002a87ee700b8382a791cffac462aa65faa573b017",
+      "model_sha256": "4d9a5da25160471e98c3c6af140c0a4e15f6268ad8e32c45ffa2879d2b4c8abb",
+      "momentum_sha256": "5f27c00cfdc39157f2df4f27e8a88baa272a2f541e805250aaa7c80a413d984a"
+    },
+    {
+      "scroll": "PHerc0814",
+      "patch": "p0022",
+      "origin_zyx": [
+        3593,
+        3146,
+        1677
+      ],
+      "known": 32768,
+      "positive": 8033,
+      "ignored": 0,
+      "loss": 0.8608394861221313,
+      "batch_sha256": "9892e48ca4f2346c97e3b8e1a7d2c4c3735693435e28f25a4ce1caccce7fa9bb",
+      "model_sha256": "1f06462cf427174ad2ee519c84ab862dc0760b4f872141e19e6385582ccbdb2b",
+      "momentum_sha256": "0a8a50701ce63a82430deb081c74d3f2e8927249de1bcbed2515e2f450722edc"
+    },
+    {
+      "scroll": "PHerc0814",
+      "patch": "p0034",
+      "origin_zyx": [
+        10562,
+        3605,
+        2240
+      ],
+      "known": 32768,
+      "positive": 6190,
+      "ignored": 0,
+      "loss": 0.867773175239563,
+      "batch_sha256": "4128e7f30fc6783a1d44d5ec23dc9b45d30f6a471637daa55e6c3402d9396cb3",
+      "model_sha256": "c706db6ef53fc9190209fb7dfb4ad1f002992e4e6efb2f1837fde14ef54ba798",
+      "momentum_sha256": "bdac07f7624d2b483242b4492d82cb7c684ef8d2d4b55cf00464b327a7aaa086"
+    },
+    {
+      "scroll": "PHerc0814",
+      "patch": "p0036",
+      "origin_zyx": [
+        9173,
+        2695,
+        3273
+      ],
+      "known": 32768,
+      "positive": 8764,
+      "ignored": 0,
+      "loss": 0.8052175641059875,
+      "batch_sha256": "1e2cf768c5a8981ecc7217bcb508ebe799ed8a53e02912fe305464342855349b",
+      "model_sha256": "d9d640bc21e323a62006f720ace53315b43dd70f0193b559158bebc12bbed536",
+      "momentum_sha256": "3f42d562c0610bfe297bbcf75a00d2d9079a37cf98c5a639268af1cc938066c9"
+    },
+    {
+      "scroll": "PHerc0500P2",
+      "patch": "p0025",
+      "origin_zyx": [
+        1366,
+        1882,
+        2570
+      ],
+      "known": 32768,
+      "positive": 9267,
+      "ignored": 0,
+      "loss": 0.7818519473075867,
+      "batch_sha256": "c04735d8dca47434cb0d270e8a003f8aa074df502f22784e974585de3ec860aa",
+      "model_sha256": "33695f0571647cb2e54510f65bbbed947f56475fd4211bcbc020f630e323e11a",
+      "momentum_sha256": "6c89797eef7e525815af6b79702be499b051fade76f0726fe9a01baa4dbc9c13"
+    },
+    {
+      "scroll": "PHerc0500P2",
+      "patch": "p0039",
+      "origin_zyx": [
+        3038,
+        1872,
+        2995
+      ],
+      "known": 32768,
+      "positive": 8518,
+      "ignored": 0,
+      "loss": 0.7666494250297546,
+      "batch_sha256": "d171bf1afdc6c9efbd16a6cdd8c6f9e07aa64ba7771d0916e2d83620f59acdb2",
+      "model_sha256": "08c49d22c0f109c358f295d2106fcbb50a04d3180efa6045d1e6d06efe009988",
+      "momentum_sha256": "235b1dd3ff2a6eb177e95de96e99b86b726e85694b3e3a4fbebfebc0ce1eb4f4"
+    },
+    {
+      "scroll": "PHerc0500P2",
+      "patch": "p0040",
+      "origin_zyx": [
+        3227,
+        2216,
+        2521
+      ],
+      "known": 32768,
+      "positive": 8501,
+      "ignored": 0,
+      "loss": 0.750430166721344,
+      "batch_sha256": "b78f1fa24c7afe016e63016c7a3f2090298be6bc9c26c02e92073e2a89b75ff4",
+      "model_sha256": "a826972f3ff2b58fde0299ef4cc9d77d5962da0a48c6e0759115424c8bc7783c",
+      "momentum_sha256": "1dea6709853b97593e7bd7cdcf91e63b07fcd0afeb64c320d470123f813f15fa"
+    },
+    {
+      "scroll": "PHerc0500P2",
+      "patch": "p0043",
+      "origin_zyx": [
+        4956,
+        2525,
+        2893
+      ],
+      "known": 32768,
+      "positive": 8115,
+      "ignored": 0,
+      "loss": 0.7255907654762268,
+      "batch_sha256": "f168683c11ab3e49080578f13e9e40d18802de7b5a4306a27e28c0a7fcd87153",
+      "model_sha256": "a3434d0eee80ca660404b239f38c4533b8853e7b98ad6905dceb1a948aefe3b8",
+      "momentum_sha256": "fe517a8273369edac04ccb926f6f5b79d2f7210b54c889a185e16a2d19bf5984"
+    }
+  ],
+  "timing": {
+    "scope": "One full local DataLoader iteration. Includes CT and m7 reads, mapping, mask, tensor collation. Excludes setup, checksums, model and optimizer.",
+    "order": "One warm-up iteration per method after training, then dense-first on even repeats, fast-first on odd repeats, numbering from zero.",
+    "milliseconds": {
+      "dense": [
+        214.807625,
+        214.452042,
+        216.74125,
+        209.7625,
+        211.107541
+      ],
+      "fast": [
+        78.6695,
+        78.0815,
+        79.710416,
+        76.243375,
+        77.320625
+      ]
+    },
+    "median_paired_dense_over_fast": 2.730507058008504
+  }
+}

@@ -7,7 +7,7 @@
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#111c20;color:#e9efed;font:15px/1.6 system-ui,sans-serif}
-main{max-width:1230px;margin:auto;padding:26px 4%}
+main{max-width:1440px;margin:auto;padding:26px 4%}
 header,.tools,.line,footer{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 header{padding-bottom:15px;border-bottom:1px solid #415359;letter-spacing:1px}
 header b{font-size:19px}small,footer{font-size:12px;color:#acbec2}
@@ -34,6 +34,19 @@ details{margin-top:20px;padding:12px 0;border-top:1px solid #415359}
 summary{cursor:pointer;color:#c7d8d8}details p{font-size:14px;margin-top:8px}
 footer{margin-top:16px}a{color:#9edcd5} [hidden]{display:none!important}
 @media(max-width:670px){.panes{gap:6px;grid-template-columns:repeat(2,1fr)}figure:first-child{grid-column:1/-1;max-width:55%;margin:auto}figcaption{flex-wrap:wrap;font-size:12px}header small{display:none}button,select{font-size:13px}.key span{font-size:12px;margin-right:9px}}
+.extra{padding:14px 0;border-top:1px solid #415359;display:grid;gap:12px;grid-template-columns:1.2fr 1.2fr 1fr}
+.extra b{display:block;font-variant-numeric:tabular-nums;color:#dcecec;font-weight:500}
+#why{font-size:14px;color:#c4d6d2}
+#which{min-width:200px;max-width:100%}
+.line+.panes{margin-top:4px}
+.panes.wide{grid-template-columns:repeat(4,minmax(0,1fr))}
+.panes.wide figure:last-child figcaption span{color:#aeeada}
+#status{font-variant-numeric:tabular-nums}
+[aria-pressed=true]{font-weight:600}
+#selection{color:#a4dacf}
+#metric{margin:0 0 14px;font-size:14px;color:#b8cacd}
+@media(max-width:1040px){.panes.wide{grid-template-columns:repeat(2,minmax(0,1fr))}.panes.wide figure:first-child{grid-column:auto;max-width:100%;margin:0}.extra{grid-template-columns:repeat(2,1fr)}.extra div:first-child{grid-column:1/-1}}
+@media(max-width:570px){main{padding-top:12px}.key span{font-size:12px;margin-right:9px}.line{gap:7px}input[type=range]{width:110px}.extra b{font-size:14px}#which{font-size:14px}}
 </style>
 </head>
 <body>
@@ -43,16 +56,22 @@ footer{margin-top:16px}a{color:#9edcd5} [hidden]{display:none!important}
 <p data-zh="把較低解像度掃描的紙面標記，移到另一套掃描的座標。拖動切片，查看哪種方法更貼合紙層。" data-en="Compare the same surface mask transferred from the coarser scan to the finer scan. Move through the slices to inspect alignment."></p>
 <div class="tools">
 <label for="which" data-en="Window" data-zh="測試位置"></label><select id="which"></select>
-<button id="pos" data-en="Example with a gain" data-zh="改善例子"></button>
-<button id="neg" data-en="Example with a loss" data-zh="變差例子"></button>
+<button id="pos" data-en="r2 gain" data-zh="r2 改善例子"></button>
+<button id="neg" data-en="r2 loss" data-zh="r2 變差例子"></button>
+<button id="lower" hidden data-en="Adjustment loss" data-zh="微調後變差"></button>
+<button id="skip" hidden data-en="Adjustment declined" data-zh="維持原配準"></button>
+<button id="check" hidden data-en="Next evaluation" data-zh="下一個驗證位置"></button>
 </div>
 <div class="line"><span id="coords"></span><span id="status"></span></div>
-<div class="panes">
+<div class="panes" id="panes">
 <figure><figcaption><span data-en="Target scan" data-zh="目標掃描"></span><small>CT · L2</small></figcaption><canvas width="48" height="48"></canvas></figure>
 <figure><figcaption><span data-en="Affine only" data-zh="僅仿射校正"></span><b id="before"></b></figcaption><canvas width="48" height="48"></canvas></figure>
-<figure><figcaption><span data-en="Full registration" data-zh="完整非線性校正"></span><strong id="after"></strong></figcaption><canvas width="48" height="48"></canvas></figure>
+<figure><figcaption><span data-en="Published r2" data-zh="原配準 r2"></span><strong id="after"></strong></figcaption><canvas width="48" height="48"></canvas></figure>
+<figure id="local" hidden><figcaption><span data-en="CT adjustment" data-zh="CT 局部微調"></span><strong id="final"></strong></figcaption><canvas width="48" height="48"></canvas></figure>
 </div>
 <div class="line">
+<label for="plane" data-en="Plane" data-zh="切面"></label>
+<select id="plane"><option value="0">XY</option><option value="1">XZ</option><option value="2">YZ</option></select>
 <label id="sliceLabel" for="slice"></label><input type="range" min="0" max="47" value="24" id="slice">
 <button id="diff" aria-pressed="true" data-en="Compare masks" data-zh="比較紙面標記"></button>
 <button id="over" aria-pressed="false" data-en="Overlay on CT" data-zh="疊在 CT 上"></button>
@@ -63,43 +82,82 @@ footer{margin-top:16px}a{color:#9edcd5} [hidden]{display:none!important}
 <span><i style="background:#7da6fb"></i><span data-en="Target only" data-zh="只有目標標記"></span></span>
 </div>
 <p id="caption"></p>
+<div id="extra" hidden>
+<div class="extra">
+<div><small data-en="Decision for this 48³ patch" data-zh="這個 48³ 區塊的處理"></small><b id="decision"></b></div>
+<div><small data-en="Applied shift · Z, Y, X · source cells" data-zh="實際移動 · Z、Y、X · 來源體素"></small><b id="shift"></b></div>
+<div><small data-en="CT correlation · check blocks" data-zh="檢查區的 CT 相關系數"></small><b id="ncc"></b></div>
+</div>
+<p id="why"></p><div id="metric"></div>
+</div>
 <details><summary data-en="How to read this comparison" data-zh="怎樣解讀結果"></summary>
 <p data-en="The two masks were predicted separately with the same m7 surface model. Dice measures how much their marked volumes overlap, from 0 to 1. Each score covers all 48³ voxels, not just this slice. The first panel is the target CT, contrast stretched for viewing. Hatching marks CT outside the one preview chunk. The masks cover the entire window." data-zh="兩組標記來自同一個 m7 紙面模型對兩套掃描的獨立預測。Dice 為兩組標記重疊程度，介乎 0 至 1。每個分數涵蓋 48³ 個體素。第一張圖是經對比度調整的目標 CT，斜紋表示超出預覽範圍，兩組標記仍覆蓋整個測試位置。"></p>
 <p data-en="Each window is checked against a direct spline evaluation. Alignment is a proxy. It does not prove sheet identity, text recovery or training gains. The examples illustrate a gain and a loss on PHerc0841." data-zh="每個位置均與完整逐點計算核對。重疊度只反映對齊情況，無法證明紙層身分、文字復原或訓練效果。兩個例子分別顯示 PHerc0841 重疊度上升及下降的情況。"></p>
+<p id="help" hidden data-en="The CT adjustment uses alternate 12³ blocks to estimate and check one translation. It keeps r2 if support, CT agreement or uniqueness is insufficient. Correlation describes a proposed change even when rejected. Dice is used only to assess the result. The first 12 entries per scan pair informed development. Remaining entries evaluate the fixed rule." data-zh="局部微調用交錯的 12³ 小區塊估計及檢查位移。有效範圍不足、兩組影像吻合度太低或有多種可能時，系統保留 r2。即使位移未被採納，仍顯示建議位移的相關系數。Dice 只用於評估結果。每對掃描首 12 個位置用於開發，其餘位置用來檢驗固定規則。"></p>
 </details>
 <footer><span>G. Angelotti et al. · Vesuvius Challenge · CT Scans of Herculaneum Papyri · cropped CT &amp; m7 overlays</span>
-<span><a href="https://scrollprize.org/data#how-to-cite">Data</a> · <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a> · <a href="https://github.com/ScrollPrize/villa/issues/3213">Villa #3213</a></span>
+<span><a href="https://scrollprize.org/data#how-to-cite">Data</a> · <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a> · <a href="https://github.com/ScrollPrize/villa/issues/3213">Villa #3213</a> · <a href="https://github.com/yatfu0912/scrollwarp">ScrollWarp</a></span>
 </footer></main>
 <script>
 const rows=/* DATA */null;
 const el=id=>document.getElementById(id);
 const canvas=[...document.querySelectorAll("canvas")];
-const zhDefault=location.hash==="#zh"||navigator.language.startsWith("zh");
+const zhDefault=location.hash==="#zh"||(/* ZH */false&&location.hash!=="#en");
+const refined=rows?.[0]?.status!==undefined;
 let zh=zhDefault, overlay=false, row, ct, bits;
-const number=n=>n===null?"—":n.toFixed(3);
+const number=n=>n==null?"—":n.toFixed(3);
+const count=n=>n.toLocaleString(zh?"zh-HK":"en-US");
 const decode=v=>Uint8Array.from(atob(v),x=>x.charCodeAt(0));
 const bit=(layer,i)=>{const j=layer*48**3+i;return (bits[j>>3]>>(j&7))&1};
 const tr=(en,tc)=>zh?tc:en;
+const signed=n=>(n>0?"+":"")+n.toFixed(3);
+function adjustment(){
+ const reasons={
+  "accepted":tr("CT shift applied","採納 CT 位移"),
+  "insufficient-support":tr("Insufficient CT coverage","CT 覆蓋不足"),
+  "flat-ct":tr("Too little contrast","CT 對比不足"),
+  "search-limit":tr("Hit search limit","到達搜尋邊界"),
+  "weak-match":tr("Weak CT match","CT 吻合度低"),
+  "ambiguous":tr("Ambiguous position","多個位置同樣合理"),
+  "small-or-inconsistent-gain":tr("Small or inconsistent gain","提升太小或不一致")
+ };
+ const phase=row.split==="evaluation"?tr("Evaluation","驗證"):tr("Pilot","試驗");
+ el("decision").textContent=phase+" · "+(row.accepted?"":tr("Kept r2 · ","保留 r2 · "))+reasons[row.status];
+ el("final").textContent="Dice "+number(row.adjusted_dice);
+ el("shift").textContent=(row.accepted?[row.proposed_z,row.proposed_y,row.proposed_x]:[0,0,0]).map(number).join("   /   ");
+ el("ncc").textContent=number(row.check_before)+" → "+number(row.check_after);
+ el("why").textContent=tr("The proposal used ","建議位移用了 ")+count(row.fit_count)+tr(" CT samples and was checked on "," 個 CT 取樣點估計，另用 ")+count(row.check_count)+tr(" others. "," 個點檢查。")+tr("The two masks were used only to score overlap.","兩組紙面標記只用來計算重疊度。");
+ const subset=rows.filter(r=>r.split===row.split);
+ const stats=subset.reduce((a,r)=>{a[Math.sign(r.adjusted_dice-r.spline_dice)+1]++;return a},[0,0,0]);
+ el("metric").textContent=tr("Compared with r2 in this view","相對 r2 的變化")+" · "+phase+"  "+subset.length+"  |  "+stats[2]+tr(" improved   "," 個上升　")+stats[1]+tr(" tied   "," 個不變　")+stats[0]+tr(" declined"," 個下降");
+}
 function render(){
- const z=+el("slice").value;
- el("sliceLabel").textContent=tr("Slice ","切片 ")+(z+1)+" / 48";
- el("coords").textContent="L2 · Z "+(row.z+z)+"   Y "+row.y+"   X "+row.x;
+ const slice=+el("slice").value, axis=+el("plane").value;
+ const xyz=[row.z,row.y,row.x];
+ xyz[axis]+=slice;
+ el("sliceLabel").textContent=tr("Slice ","切片 ")+(slice+1)+" / 48";
+ el("coords").textContent="L2 · Z "+xyz[0]+"   Y "+xyz[1]+"   X "+xyz[2];
  el("before").textContent="Dice "+number(row.affine_dice);
  el("after").textContent="Dice "+number(row.spline_dice);
- const delta=row.spline_dice-row.affine_dice;
- el("status").textContent="Δ Dice  "+(delta>0?"+":"")+delta.toFixed(3);
- el("status").style.color=delta<0?"#ffba82":"#96e3d0";
+ if(refined)adjustment();
+ const initial=row.spline_dice-row.affine_dice;
+ const delta=refined?row.adjusted_dice-row.spline_dice:initial;
+ el("status").textContent="Δ Dice   r2 "+signed(initial)+(refined?"   /   "+tr("CT step ","CT 微調 ")+signed(delta):"");
+ el("status").style.color=delta<0?"#ffba82":(delta>0?"#96e3d0":"#d3dfdf");
  el("keys").hidden=overlay;
  el("diff").setAttribute("aria-pressed",String(!overlay));
  el("over").setAttribute("aria-pressed",String(overlay));
- const offset=z*48*48;
- const values=ct.slice(offset,offset+2304).filter(x=>x>0).sort();
+ const indices=Array.from({length:2304},(_,i)=>{
+  const u=i%48, v=Math.floor(i/48);
+  return axis===0?slice*2304+i:axis===1?v*2304+slice*48+u:i*48+slice;
+ });
+ const values=indices.map(i=>ct[i]).filter(x=>x>0).sort((a,b)=>a-b);
  const lo=values[Math.floor(values.length*.015)]||0, hi=values[Math.floor(values.length*.985)]||255;
- canvas.forEach((can,layer)=>{
+ canvas.slice(0,refined?4:3).forEach((can,layer)=>{
   const ctx=can.getContext("2d"),pix=ctx.createImageData(48,48);
   for(let i=0;i<2304;i++){
-   const j=i+offset,gray=Math.min(255,Math.max(0,255*(ct[j]-lo)/Math.max(hi-lo,1)));
-   const a=bit(0,j),b=bit(layer,j),ok=bit(3,j);
+   const j=indices[i],gray=Math.min(255,Math.max(0,255*(ct[j]-lo)/Math.max(hi-lo,1)));
+   const a=bit(0,j),b=bit(layer,j),ok=bit(refined?4:3,j);
    let rgb=ok?[gray,gray,gray]:((i+Math.floor(i/48))%6<2?[68,82,87]:[43,57,62]);
    if(layer){
     if(overlay){if(b)rgb=rgb.map((v,k)=>.58*v+.42*[68,244,201][k])}
@@ -109,9 +167,11 @@ function render(){
   }
   ctx.putImageData(pix,0,0);
  });
- el("caption").textContent=(overlay?tr("Green marks the transferred mask. ","綠色為轉移後的紙面標記。"):tr("More overlap gives a higher Dice score. ","重疊度越高，Dice 分數越高。"))+tr("Across this 48³ window, ","在這個 48³ 區塊，兩種校正方法有 ")+row.changed_labels.toLocaleString()+tr(" label values differ between the two maps."," 個體素的標記不同。");
+ const copy=overlay?tr("Green marks the transferred mask. ","綠色為轉移後的紙面標記。"):tr("More overlap gives a higher Dice score. ","重疊度越高，Dice 分數越高。");
+ el("caption").textContent=copy+tr("Changed labels across 48³ voxels","48³ 個體素中改變的標記數")+"  ·  "+tr("affine → r2  ","仿射 → r2  ")+count(row.changed_labels)+(refined?"   /   "+tr("r2 → CT  ","r2 → CT 微調  ")+count(row.adjusted_changed):"");
 }
 function show(n){
+ if(n<0||n>=rows.length)return;
  row=rows[n];el("which").value=String(n);ct=decode(row.ct);bits=decode(row.bits);el("slice").value=24;render();
 }
 function language(){
@@ -121,13 +181,25 @@ function language(){
 }
 const pick=id=>show(rows.findIndex(r=>r.scroll==="PHerc0841"&&r.patch===id));
 if(rows){
- rows.forEach((r,i)=>el("which").add(new Option(r.scroll+"  /  "+r.patch,String(i))));
+ rows.forEach((r,i)=>el("which").add(new Option(r.scroll+"  /  "+r.patch+(refined&&r.accepted?(r.adjusted_dice>r.spline_dice?"  ↑":r.adjusted_dice<r.spline_dice?"  ↓":"  ="):""),String(i))));
+ el("panes").classList.toggle("wide",refined);
+ ["extra","local","help"].forEach(id=>el(id).hidden=!refined);
  el("which").onchange=e=>show(+e.target.value);
  el("pos").onclick=()=>pick("p0026");el("neg").onclick=()=>pick("p0020");
- el("slice").oninput=render;
+ el("lower").hidden=el("skip").hidden=!refined||rows.length<=2;
+ el("lower").onclick=()=>pick("p0028");el("skip").onclick=()=>pick("p0027");
+ el("check").hidden=!rows.some(r=>r.split==="evaluation");
+ el("check").onclick=()=>{
+  const i=+el("which").value;
+  for(let j=1;j<=rows.length;j++){
+   const k=(i+j)%rows.length;
+   if(rows[k].split==="evaluation"){show(k);break}
+  }
+ };
+ el("slice").oninput=render;el("plane").onchange=render;
  el("language").onclick=()=>{zh=!zh;language();render()};
  el("diff").onclick=()=>{overlay=false;render()};
  el("over").onclick=()=>{overlay=true;render()};
- language();pick("p0026");
+ language();pick(refined?"p0020":"p0026");
 }else{el("caption").textContent="Run python examples/demo.py --fetch to build this page with public data."}
 </script></body></html>

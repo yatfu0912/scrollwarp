@@ -266,32 +266,49 @@ def _quadratic_terms(matrix, s, axes, src):
 
 
 def _numpy_grid(delta, base, grad, quad, cubic, guard, near, near_weights, src):
-    """Evaluate tile polynomials and flag points too close to a cell boundary."""
+    """Keep 3-D scratch arrays within one Z slab, sharing the tile expansion."""
     x, y, z = delta
     shape = (len(z), len(y), len(x))
-    x, y, z = x[None, None, :], y[None, :, None], z[:, None, None]
-    rho2 = x*x + y*y + z*z
-    rho3 = rho2 * np.sqrt(rho2)
+    depth = max(1, (160 * 1024) // (len(x) * len(y)))
+    x, y = x[None, None, :], y[None, :, None]
     idx = np.empty((*shape, 3), dtype=np.int64)
     ambiguous = np.zeros(shape, dtype=bool)
-    for axis in range(3):
-        g, q = grad[axis], quad[axis]
-        # Expand each pair of coordinates on a plane before broadcasting to 3D.
-        xy = base[axis] + x*(g[0] + q[0, 0]*x) + y*(g[1] + q[1, 1]*y) + 2*q[0, 1]*x*y
-        xz = z*(g[2] + q[2, 2]*z + 2*q[0, 2]*x)
-        yz = 2*q[1, 2]*y*z
-        estimate = xy + xz
-        estimate += yz
-        for (dx, dy, dz), weight in zip(near, near_weights[:, axis]):
-            estimate -= weight * np.sqrt((x+dx)**2 + (y+dy)**2 + (z+dz)**2)
-        if src[axis] != 1:
-            estimate -= (src[axis] - 1) * 0.5
-            estimate /= src[axis]
-        nearest = np.floor(estimate + 0.5)
-        error = (cubic[axis] / src[axis]) * rho3 + guard[axis]
-        estimate -= nearest
-        np.abs(estimate, out=estimate)
-        estimate += error
-        ambiguous |= ~(estimate < 0.5)
-        idx[..., 2-axis] = nearest
+
+    # XY terms do not depend on the slab. Preserve the order of the cross terms.
+    xy2 = x*x + y*y
+    xy = []
+    for b, g, q in zip(base, grad, quad):
+        xy.append(b + x*(g[0] + q[0, 0]*x) + y*(g[1] + q[1, 1]*y) + 2*q[0, 1]*x*y)
+    # Four float64 arrays cost at most 5 MiB, or one plane each when larger.
+    buffers = np.empty((4, min(depth, len(z)), *shape[1:]))
+    for start in range(0, len(z), depth):
+        slab = slice(start, start + depth)
+        zz = z[slab, None, None]
+        estimate, nearest, error, rho3 = buffers[:, :len(zz)]
+        np.add(xy2, zz*zz, out=error)
+        np.sqrt(error, out=rho3)
+        rho3 *= error
+        for axis in range(3):
+            g, q = grad[axis], quad[axis]
+            xz = zz*(g[2] + q[2, 2]*zz + 2*q[0, 2]*x)
+            yz = 2*q[1, 2]*y*zz
+            np.add(xy[axis], xz, out=estimate)
+            estimate += yz
+            for (dx, dy, dz), weight in zip(near, near_weights[:, axis]):
+                np.add((x+dx)**2 + (y+dy)**2, (zz+dz)**2, out=error)
+                np.sqrt(error, out=error)
+                error *= weight
+                estimate -= error
+            if src[axis] != 1:
+                estimate -= (src[axis] - 1) * 0.5
+                estimate /= src[axis]
+            np.add(estimate, 0.5, out=nearest)
+            np.floor(nearest, out=nearest)
+            np.multiply(cubic[axis] / src[axis], rho3, out=error)
+            error += guard[axis]
+            estimate -= nearest
+            np.abs(estimate, out=estimate)
+            estimate += error
+            ambiguous[slab] |= ~(estimate < 0.5)
+            idx[slab, ..., 2-axis] = nearest
     return idx, ambiguous

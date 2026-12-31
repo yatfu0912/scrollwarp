@@ -10,7 +10,8 @@ import tempfile
 import numpy as np
 import zarr
 
-from . import Transform, __version__, sample_labels
+from . import Transform, __version__, ct_crops, refine_ct, sample_labels
+from .strict import StrictZarr
 from .sample import _triple, tiles
 
 
@@ -33,6 +34,11 @@ def parser():
     p.add_argument("--fill", type=int, default=0, help="label value outside the source grid")
     p.add_argument("--tile", type=int, default=48, help="tile edge, 1 to 128 voxels")
     p.add_argument("--dense", action="store_true", help="evaluate all spline terms at every point")
+    p.add_argument("--strict", action="store_true",
+                   help="require files for every chunk touched by local Zarr v2 label reads")
+    p.add_argument("--refine-ct", type=Path, nargs=2, metavar=("TARGET_CT", "SOURCE_CT"),
+                   help="try a local adjustment on one patch using two global Zarr v2 CT levels "
+                        "with comparable voxel sizes (target first, label frame second)")
     return p
 
 
@@ -40,8 +46,8 @@ def transfer(args):
     dest = args.output.resolve()
     if dest.exists() or args.output.is_symlink():
         raise FileExistsError(f"Refusing to overwrite: {args.output}")
-    if args.source.resolve() in dest.parents:
-        raise ValueError("Output must be outside the source array")
+    if any(path.resolve() in dest.parents for path in [args.source, *(args.refine_ct or [])]):
+        raise ValueError("Output must be outside all input arrays")
     shape = _triple(args.shape, "shape", positive=True)
     _triple(args.step, "step", positive=True)
     _triple(args.source_step, "source step", positive=True)
@@ -51,7 +57,30 @@ def transfer(args):
     mapping = Transform.from_dict(json.loads(raw))
     if args.reverse:
         mapping = mapping.inverted()
-    if args.source.suffix == ".npy":
+    refinement = None
+    if args.refine_ct:
+        if max(shape) > 128:
+            raise ValueError("CT refinement is limited to one patch of at most 128 per axis")
+        levels = dict(step_zyx=args.step, source_step_zyx=args.source_step)
+        (a, a0), (b, b0) = ct_crops(mapping, args.origin, shape,
+                                    *(StrictZarr(path) for path in args.refine_ct), **levels)
+        fit = refine_ct(mapping, args.origin, shape, a, b, target_origin_zyx=a0,
+                        source_origin_zyx=b0, **levels)
+        mapping = fit.mapping
+        refinement = dict(
+            status=fit.status, applied=fit.accepted, proposal_zyx=list(fit.proposal_zyx),
+            shift_source_cells_zyx=list(fit.shift_zyx),
+            fit_count=fit.fit_count, check_count=fit.check_count,
+            fit_before=fit.fit_before, fit_after=fit.fit_after,
+            check_before=fit.check_before, check_after=fit.check_after,
+        )
+        for key, crop, start in (("target", a, a0), ("source", b, b0)):
+            refinement[key] = dict(origin_zyx=list(start), shape_zyx=list(crop.shape),
+                                   dtype=crop.dtype.str,
+                                   sha256=hashlib.sha256(crop.tobytes()).hexdigest())
+    if args.strict:
+        source = StrictZarr(args.source)
+    elif args.source.suffix == ".npy":
         source = np.load(args.source, mmap_mode="r", allow_pickle=False)
     else:
         source = zarr.open_array(str(args.source), mode="r")
@@ -88,6 +117,10 @@ def transfer(args):
             source_shape_zyx=list(source.shape), fill=args.fill, in_bounds=n_valid,
             full_spline_evaluations=n_full, method="dense" if args.dense else "fast",
         )
+        if args.strict:
+            meta["strict_source_chunks"] = True
+        if refinement is not None:
+            meta["ct_refinement"] = refinement
         group.attrs.update(meta)
         if dest.exists():
             raise FileExistsError(f"Output appeared during processing: {dest}")

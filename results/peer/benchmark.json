@@ -1,0 +1,705 @@
+{
+  "python": "3.12.12",
+  "system": "Darwin",
+  "arch": "arm64",
+  "numpy": "2.6.0",
+  "scipy": "1.18.1",
+  "requested_threads": 1,
+  "peer": "41d47ae8cba33ab87b7f0a4c467b007b53c3da32",
+  "base": "521da2e0150349d3cbff46c549b5cec9ed479a37",
+  "volreg": "9ee16ebed686ee367225fb700c64758f603a9459",
+  "sha256": {
+    "sparse-plan.json": "2888394e9def496060ea5b3a93b700418c60fd2729552f769312e9a5184d40e3",
+    "sparse-benchmark.json": "70136480f6f3a21a04619285660b5c2a778b3af2b476609f4b88767c2b067a19",
+    "bench_sparse.py": "c5ef31d5457a3236fc33450c4740800cd265bfac8f953be0852ad15cf5ef1f9b",
+    "cross-frame-v2.patch": "e5154c9c9597359f1d33f5645534843809bc13d65ad5881ba6ba6b32dabc5942",
+    "affine.py": "ae1e4d4192e43e353631ee09fdab90911881d03d1b2618518c24a83eb98e660c",
+    "nonlinear_labels.py": "51bf316ba8ee9b48f60e5f64f810a62856e91f867f99ce36d5eca05c14e87627",
+    "point_fits.py": "533be7832f1c9c1fafca10816ce2ca96f7c0c1bfc8a5e97c0c9ca1c90aeb95a0",
+    "transform_fit.py": "f6f386e2e73187c9d54d6630966ebe808bf6fb4108e334bee3053722435cae57",
+    "deformable.py": "3c6360bd97f85e4ccf3504fc0880ceee9613056a32b4469ed85b880a4bc87b4b",
+    "PHerc0841_20260319124803.json": "61f199e32bb71b71d916aeb11e4281e347e9ea2a96e29bf8d89dd97ed0f1a323",
+    "PHerc0814_20260309142202.json": "e7fdd041bd1c10ea325f0219d0d3474bbb20314380b3c241856c9a48e768d532",
+    "PHerc0139_20260102150214.json": "07879b588bd883d45722d11a1d7fabd291938eef9e7a96da45adba8e6d749db2",
+    "transform.py": "67e0752d96e7a38785b6823443a8863c82c5efdc068605e1cb73add2805ea1f3",
+    "grid.cpp": "7439958556d48ad9761dafd7589ad03453ac115b7e84bb0d9daf864e49a72ec6"
+  },
+  "batch": 8192,
+  "repeats": 5,
+  "warmups": 1,
+  "order": [
+    "fenix",
+    "numpy",
+    "native"
+  ],
+  "rotation": "first=(grid_index+repeat_index)%len(order), zero-based",
+  "summary": {
+    "grids": 12,
+    "points": 5013504,
+    "fallbacks": {
+      "native": 91,
+      "fenix": 13326,
+      "numpy": 91
+    },
+    "mismatches": {
+      "native": 0,
+      "fenix": 0,
+      "numpy": 0
+    },
+    "median_ms_per_grid": {
+      "native": {
+        "min": 1.292084,
+        "median": 1.3214169999999998,
+        "max": 4.214333
+      },
+      "fenix": {
+        "min": 27.131167,
+        "median": 28.229708,
+        "max": 96.823042
+      },
+      "numpy": {
+        "min": 2.042375,
+        "median": 2.103021,
+        "max": 6.821333
+      }
+    },
+    "paired_speedup_over_fenix": {
+      "numpy": {
+        "min": 12.857861108846851,
+        "median": 13.525247496008305,
+        "max": 14.726751339551498
+      },
+      "native": {
+        "min": 20.192514280398175,
+        "median": 21.639310008751515,
+        "max": 23.295068900183455
+      }
+    }
+  },
+  "rows": [
+    {
+      "paper": "PHerc0841",
+      "id": "p0016",
+      "shape_zyx": [
+        64,
+        64,
+        64
+      ],
+      "points": 262144,
+      "fallback": {
+        "native": 3,
+        "fenix": 605,
+        "numpy": 3
+      },
+      "mismatches": {
+        "fenix": 0,
+        "numpy": 0,
+        "native": 0
+      },
+      "raw_ms": {
+        "fenix": [
+          28.394792,
+          29.105917,
+          27.975875,
+          27.275459,
+          27.515709
+        ],
+        "numpy": [
+          2.10325,
+          2.008583,
+          2.38225,
+          2.064125,
+          2.026958
+        ],
+        "native": [
+          1.316959,
+          1.292084,
+          1.364458,
+          1.260375,
+          1.277084
+        ]
+      },
+      "median_ms": {
+        "fenix": 27.975875,
+        "numpy": 2.064125,
+        "native": 1.292084
+      },
+      "speedup_over_fenix": {
+        "numpy": 13.553382183734026,
+        "native": 21.651746326090255
+      }
+    },
+    {
+      "paper": "PHerc0841",
+      "id": "p0035",
+      "shape_zyx": [
+        64,
+        64,
+        64
+      ],
+      "points": 262144,
+      "fallback": {
+        "fenix": 1205,
+        "numpy": 2,
+        "native": 2
+      },
+      "mismatches": {
+        "fenix": 0,
+        "numpy": 0,
+        "native": 0
+      },
+      "raw_ms": {
+        "fenix": [
+          27.319541,
+          27.311459,
+          27.260583,
+          27.25775,
+          27.279125
+        ],
+        "numpy": [
+          1.997625,
+          2.044167,
+          2.042375,
+          1.996333,
+          2.090917
+        ],
+        "native": [
+          1.286709,
+          1.318375,
+          1.297958,
+          1.28975,
+          1.35175
+        ]
+      },
+      "median_ms": {
+        "fenix": 27.279125,
+        "numpy": 2.042375,
+        "native": 1.297958
+      },
+      "speedup_over_fenix": {
+        "numpy": 13.35657016953302,
+        "native": 21.016955094078547
+      }
+    },
+    {
+      "paper": "PHerc0841",
+      "id": "p0057",
+      "shape_zyx": [
+        64,
+        64,
+        64
+      ],
+      "points": 262144,
+      "fallback": {
+        "numpy": 1,
+        "native": 1,
+        "fenix": 574
+      },
+      "mismatches": {
+        "fenix": 0,
+        "numpy": 0,
+        "native": 0
+      },
+      "raw_ms": {
+        "fenix": [
+          28.415917,
+          27.603292,
+          28.543709,
+          27.858208,
+          28.645958
+        ],
+        "numpy": [
+          2.113958,
+          2.136958,
+          2.006291,
+          2.105333,
+          2.029458
+        ],
+        "native": [
+          1.313917,
+          1.338583,
+          1.301292,
+          1.305333,
+          1.391917
+        ]
+      },
+      "median_ms": {
+        "fenix": 28.415917,
+        "numpy": 2.105333,
+        "native": 1.313917
+      },
+      "speedup_over_fenix": {
+        "numpy": 13.497112808282585,
+        "native": 21.626873691412776
+      }
+    },
+    {
+      "paper": "PHerc0841",
+      "id": "p0090",
+      "shape_zyx": [
+        96,
+        96,
+        96
+      ],
+      "points": 884736,
+      "fallback": {
+        "native": 68,
+        "fenix": 6316,
+        "numpy": 68
+      },
+      "mismatches": {
+        "fenix": 0,
+        "numpy": 0,
+        "native": 0
+      },
+      "raw_ms": {
+        "fenix": [
+          97.7525,
+          96.823042,
+          95.503167,
+          98.447125,
+          95.5795
+        ],
+        "numpy": [
+          6.844583,
+          6.434333,
+          6.8435,
+          6.821333,
+          6.589208
+        ],
+        "native": [
+          4.183417,
+          3.95875,
+          4.186542,
+          4.14125,
+          4.156375
+        ]
+      },
+      "median_ms": {
+        "fenix": 96.823042,
+        "numpy": 6.821333,
+        "native": 4.156375
+      },
+      "speedup_over_fenix": {
+        "numpy": 14.194152667814341,
+        "native": 23.295068900183455
+      }
+    },
+    {
+      "paper": "PHerc0814",
+      "id": "p0022",
+      "shape_zyx": [
+        64,
+        64,
+        64
+      ],
+      "points": 262144,
+      "fallback": {
+        "fenix": 271,
+        "numpy": 1,
+        "native": 1
+      },
+      "mismatches": {
+        "fenix": 0,
+        "numpy": 0,
+        "native": 0
+      },
+      "raw_ms": {
+        "fenix": [
+          26.960709,
+          26.910583,
+          28.02875,
+          27.131167,
+          28.1265
+        ],
+        "numpy": [
+          2.024083,
+          2.115417,
+          2.092958,
+          2.132625,
+          2.110084
+        ],
+        "native": [
+          1.295959,
+          1.343625,
+          1.415083,
+          1.332041,
+          1.412583
+        ]
+      },
+      "median_ms": {
+        "fenix": 27.131167,
+        "numpy": 2.110084,
+        "native": 1.343625
+      },
+      "speedup_over_fenix": {
+        "numpy": 12.857861108846851,
+        "native": 20.192514280398175
+      }
+    },
+    {
+      "paper": "PHerc0814",
+      "id": "p0044",
+      "shape_zyx": [
+        64,
+        64,
+        64
+      ],
+      "points": 262144,
+      "fallback": {
+        "numpy": 1,
+        "native": 1,
+        "fenix": 346
+      },
+      "mismatches": {
+        "fenix": 0,
+        "numpy": 0,
+        "native": 0
+      },
+      "raw_ms": {
+        "fenix": [
+          28.18825,
+          28.919208,
+          29.327084,
+          28.030333,
+          28.334708
+        ],
+        "numpy": [
+          2.130792,
+          2.391042,
+          2.367625,
+          2.115042,
+          2.133916
+        ],
+        "native": [
+          1.343417,
+          1.317541,
+          1.346125,
+          1.402292,
+          1.395625
+        ]
+      },
+      "median_ms": {
+        "fenix": 28.334708,
+        "numpy": 2.133916,
+        "native": 1.346125
+      },
+      "speedup_over_fenix": {
+        "numpy": 13.278267748121293,
+        "native": 21.04909128052744
+      }
+    },
+    {
+      "paper": "PHerc0814",
+      "id": "p0105",
+      "shape_zyx": [
+        64,
+        64,
+        64
+      ],
+      "points": 262144,
+      "fallback": {
+        "native": 1,
+        "fenix": 302,
+        "numpy": 1
+      },
+      "mismatches": {
+        "fenix": 0,
+        "numpy": 0,
+        "native": 0
+      },
+      "raw_ms": {
+        "fenix": [
+          28.607875,
+          29.011167,
+          28.108,
+          28.610292,
+          29.331875
+        ],
+        "numpy": [
+          2.054334,
+          1.964125,
+          2.20575,
+          2.023709,
+          2.076917
+        ],
+        "native": [
+          1.293291,
+          1.323709,
+          1.337708,
+          1.277125,
+          1.285459
+        ]
+      },
+      "median_ms": {
+        "fenix": 28.610292,
+        "numpy": 2.054334,
+        "native": 1.293291
+      },
+      "speedup_over_fenix": {
+        "numpy": 13.92679671367947,
+        "native": 22.12208389295217
+      }
+    },
+    {
+      "paper": "PHerc0814",
+      "id": "p0136",
+      "shape_zyx": [
+        96,
+        96,
+        96
+      ],
+      "points": 884736,
+      "fallback": {
+        "fenix": 1453,
+        "numpy": 3,
+        "native": 3
+      },
+      "mismatches": {
+        "fenix": 0,
+        "numpy": 0,
+        "native": 0
+      },
+      "raw_ms": {
+        "fenix": [
+          93.975,
+          96.4225,
+          94.935625,
+          93.221708,
+          93.930333
+        ],
+        "numpy": [
+          6.609958,
+          6.811542,
+          6.409542,
+          6.564417,
+          6.559875
+        ],
+        "native": [
+          4.277375,
+          4.158542,
+          4.214958,
+          4.198583,
+          4.214333
+        ]
+      },
+      "median_ms": {
+        "fenix": 93.975,
+        "numpy": 6.564417,
+        "native": 4.214333
+      },
+      "speedup_over_fenix": {
+        "numpy": 14.315818145008155,
+        "native": 22.298902341129665
+      }
+    },
+    {
+      "paper": "PHerc0139",
+      "id": "p0196",
+      "shape_zyx": [
+        64,
+        64,
+        64
+      ],
+      "points": 262144,
+      "fallback": {
+        "numpy": 0,
+        "native": 0,
+        "fenix": 193
+      },
+      "mismatches": {
+        "fenix": 0,
+        "numpy": 0,
+        "native": 0
+      },
+      "raw_ms": {
+        "fenix": [
+          28.654666,
+          28.755959,
+          28.124708,
+          27.434083,
+          27.551416
+        ],
+        "numpy": [
+          2.0865,
+          2.019,
+          2.062042,
+          2.075583,
+          2.034084
+        ],
+        "native": [
+          1.29225,
+          1.370334,
+          1.256625,
+          1.358667,
+          1.24975
+        ]
+      },
+      "median_ms": {
+        "fenix": 28.124708,
+        "numpy": 2.062042,
+        "native": 1.29225
+      },
+      "speedup_over_fenix": {
+        "numpy": 13.639250800905122,
+        "native": 21.764138518088604
+      }
+    },
+    {
+      "paper": "PHerc0139",
+      "id": "p0224",
+      "shape_zyx": [
+        64,
+        64,
+        64
+      ],
+      "points": 262144,
+      "fallback": {
+        "native": 1,
+        "fenix": 183,
+        "numpy": 1
+      },
+      "mismatches": {
+        "fenix": 0,
+        "numpy": 0,
+        "native": 0
+      },
+      "raw_ms": {
+        "fenix": [
+          27.59675,
+          27.504625,
+          28.033584,
+          27.702041,
+          27.366375
+        ],
+        "numpy": [
+          2.159792,
+          2.058958,
+          2.650583,
+          2.083916,
+          2.009709
+        ],
+        "native": [
+          1.320125,
+          1.296,
+          1.638292,
+          1.330208,
+          1.328917
+        ]
+      },
+      "median_ms": {
+        "fenix": 27.59675,
+        "numpy": 2.083916,
+        "native": 1.328917
+      },
+      "speedup_over_fenix": {
+        "numpy": 13.242736271519583,
+        "native": 20.766345828972014
+      }
+    },
+    {
+      "paper": "PHerc0139",
+      "id": "p0246",
+      "shape_zyx": [
+        64,
+        64,
+        64
+      ],
+      "points": 262144,
+      "fallback": {
+        "fenix": 166,
+        "numpy": 1,
+        "native": 1
+      },
+      "mismatches": {
+        "fenix": 0,
+        "numpy": 0,
+        "native": 0
+      },
+      "raw_ms": {
+        "fenix": [
+          27.135042,
+          27.678792,
+          27.235458,
+          26.986084,
+          27.112833
+        ],
+        "numpy": [
+          2.265042,
+          2.154083,
+          2.100709,
+          2.010083,
+          2.031291
+        ],
+        "native": [
+          1.274959,
+          1.341208,
+          1.305666,
+          1.289166,
+          1.342833
+        ]
+      },
+      "median_ms": {
+        "fenix": 27.135042,
+        "numpy": 2.100709,
+        "native": 1.305666
+      },
+      "speedup_over_fenix": {
+        "numpy": 12.917087516643189,
+        "native": 20.782529375812803
+      }
+    },
+    {
+      "paper": "PHerc0139",
+      "id": "p0270",
+      "shape_zyx": [
+        96,
+        96,
+        96
+      ],
+      "points": 884736,
+      "fallback": {
+        "numpy": 9,
+        "native": 9,
+        "fenix": 1712
+      },
+      "mismatches": {
+        "fenix": 0,
+        "numpy": 0,
+        "native": 0
+      },
+      "raw_ms": {
+        "fenix": [
+          92.676458,
+          93.322667,
+          93.177666,
+          91.506792,
+          92.760125
+        ],
+        "numpy": [
+          6.295084,
+          6.803416,
+          6.433834,
+          6.29875,
+          6.24625
+        ],
+        "native": [
+          4.112959,
+          4.066,
+          4.104667,
+          4.103,
+          4.239666
+        ]
+      },
+      "median_ms": {
+        "fenix": 92.760125,
+        "numpy": 6.29875,
+        "native": 4.104667
+      },
+      "speedup_over_fenix": {
+        "numpy": 14.726751339551498,
+        "native": 22.59869680049563
+      }
+    }
+  ]
+}
