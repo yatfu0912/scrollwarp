@@ -2,7 +2,7 @@
 
 **Reuse papyrus labels from one CT scan on another.** ScrollWarp samples discrete class IDs through an existing nonlinear registration, keeps the target scan on its original grid and marks out-of-bounds voxels. It works on a CPU with NumPy or an optional C++ loop.
 
-[Quick start](#try-two-real-windows) · [Export Zarr](#export-a-patch) · [Train with masks](TRAINING.md) · [Local CT adjustment](ADJUSTMENT.md) · [GitHub comparisons](COMMUNITY.md) · [Reproduce](REPRODUCE.md)
+**[Open the demo in Colab](https://colab.research.google.com/github/yatfu0912/scrollwarp/blob/main/examples/Quickstart.ipynb)** · [View the notebook](examples/Quickstart.ipynb) · [Run locally](#try-two-real-windows) · [Export Zarr](#export-a-patch) · [Train with masks](TRAINING.md) · [Local CT adjustment](ADJUSTMENT.md) · [GitHub comparisons](COMMUNITY.md) · [Reproduce](REPRODUCE.md)
 
 ![CPU address timings across twelve public grids and the distribution of overlap changes in 143 evaluation windows](results/figures/comparison.png)
 
@@ -31,7 +31,9 @@ ScrollWarp provides a separate preprocessing route. It reads the original file a
 
 ## Try two real windows
 
-Use a clean Python environment. The examples were tested on Python 3.12.
+**Notebook.** Open the [English notebook](examples/Quickstart.ipynb) in Jupyter or [Colab](https://colab.research.google.com/github/yatfu0912/scrollwarp/blob/main/examples/Quickstart.ipynb) and choose **Run all**. It verifies the pinned 0.2 source files, installs CPU packages in a temporary environment and downloads the two examples. You need internet access. Colab may ask you to sign in. The notebook was tested locally with Jupyter and Python 3.12. If your notebook blocks the embedded viewer, use the download link in its last cell.
+
+**Terminal.** Start in a clean Python environment. The examples were tested on Python 3.12.
 
 ```sh
 git clone https://github.com/yatfu0912/scrollwarp.git
@@ -43,7 +45,7 @@ python examples/fetch.py --set adjust-demo
 python examples/demo.py --refine
 ```
 
-Open **`local/viewer.html`** in a browser. The first run fetches about 13.4 MB of public inputs and checks their hashes. Rerun the fetch command after an interrupted transfer. It reuses completed files. After that the page works offline. The page opens in English, with Traditional Chinese available from the top-right button. Compare XY, XZ and YZ slices. Switch between mask differences and overlays on the target CT. Hatching marks CT outside the preview chunk. The masks cover the entire window.
+Open **`local/viewer.html`** in a browser. The first run fetches about 13.4 MB of public inputs and checks their hashes. Rerun the fetch command after an interrupted transfer. It reuses completed files. After that the page works offline. The page opens in English, with Traditional Chinese available from the top-right button. Compare XY, XZ and YZ slices. Switch between mask differences and overlays on the target CT. Hatching marks CT outside the preview chunk. The masks cover the entire window. These comparisons use the finer acquisition at level 2 (9.612 µm spacing after 4× reduction) and the other scan at level 0 (9.366 µm).
 
 - **p0020** — mask Dice falls from 0.797 with the affine component to 0.790 with r2. The CT check accepts a local shift and Dice reaches 0.860.
 - **p0026** — Dice rises from 0.642 to 0.774 with r2. The local check keeps the r2 result.

@@ -143,3 +143,24 @@ def test_peak_memory_pairs_change_only_the_grid_source():
     before, after = [median(r["peak_kib"] for r in group) for group in runs.values()]
     assert (before, after) == (229568, 154608)
     assert round(100*(1-after/before), 2) == 32.65
+
+
+def test_notebook_pins_the_demo_without_distributing_outputs():
+    path = ROOT / "examples/Quickstart.ipynb"
+    book = json.loads(path.read_text(encoding="utf-8"))
+    assert book["nbformat"] == 4
+    sources = []
+    for cell in book["cells"]:
+        text = "".join(cell["source"])
+        assert not cell.get("attachments")
+        assert cell["cell_type"] in ("code", "markdown")
+        if cell["cell_type"] == "code":
+            assert cell["outputs"] == [] and cell["execution_count"] is None
+            compile(text, str(path), "exec")
+        sources.append(text)
+    source = "\n".join(sources)
+    assert "5f4604a8fc6d5a4816ac6b8fdd8421e46bf86f0d" in source
+    assert 'sandbox="allow-scripts"' in source and "allow-same-origin" not in source
+    assert '"--set", "adjust-demo"' in source and '"examples/demo.py", "--refine"' in source
+    assert not any("\u4e00" <= c <= "\u9fff" for c in source)
+    assert "examples/Quickstart.ipynb" in (ROOT / "README.md").read_text(encoding="utf-8")

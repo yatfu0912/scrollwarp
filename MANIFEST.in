@@ -1,5 +1,5 @@
 include scrollwarp/grid.cpp
 include METHOD.md REPRODUCE.md ADJUSTMENT.md TRAINING.md COMMUNITY.md
-recursive-include examples *.py *.html
+recursive-include examples *.py *.html *.ipynb
 recursive-include results *.csv *.json *.png
 recursive-include tests *.py
