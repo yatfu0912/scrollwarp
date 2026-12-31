@@ -8,6 +8,7 @@ All commands run from a checkout of ScrollWarp in the environment created in the
 | --- | --- |
 | 12 public grids, FÉNIX comparison and memory | [Community benchmark](COMMUNITY.md) |
 | Strict reads and optimizer checks on real data | [Training](TRAINING.md) |
+| CP26 input hashes and a four-epoch CPU comparison | [Target reuse](TRAINING.md#repeat-the-experiment) |
 | Patch-local CT shifts and complete evaluation | [Adjustment](ADJUSTMENT.md) |
 
 ## 1. Run the tests

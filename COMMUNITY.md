@@ -1,12 +1,12 @@
 # What the public implementations do
 
-Start with the format and task you have. All repository links below identify the specific versions read for this comparison. These projects have different purposes. The numerical comparison is limited to an operation shared with one of them.
+Start with the format and task you have. All repository links below identify the specific versions read for this comparison. These projects have different purposes. We compare address timings with FÉNIX VII and check the native CT and label hashes published with CP26. All cache timings compare settings within ScrollWarp.
 
 | Project | Useful for | Relationship to this implementation |
 | --- | --- | --- |
 | [Villa / volreg](https://github.com/ScrollPrize/villa/tree/9ee16ebed686ee367225fb700c64758f603a9459/foundation/volume-registration/pipeline) | Building and evaluating registrations | Source of the reference evaluator. We apply a published fit and compare addresses against it. |
 | [Proyecto Alejandría, FÉNIX VII](https://github.com/josecasti091/alejandria-cross-frame/tree/41d47ae8cba33ab87b7f0a4c467b007b53c3da32) | Integrating a nonlinear path into Villa, including supervision and historical fiber examples | A general point routine and a native-level loader patch. Its explicit supervision and optimizer checks motivated our standalone training example. We replay its regular-grid plans below. |
-| [Gabriele Nassar, Vesuvius Scroll Label Transfer](https://github.com/GabrieleNassar/Vesuvius-Scroll-Label-Transfer/tree/4c127315049a6aaca0661099c387c4dd5bcbcf1e) | Reusing binary 0/255 patches across epochs under a cache limit | Packs cached binary labels. ScrollWarp instead limits scratch memory during the first computation and does not retain a target cache. Packing and lower transient memory address different costs. |
+| [Gabriele Nassar, Vesuvius Scroll Label Transfer](https://github.com/GabrieleNassar/Vesuvius-Scroll-Label-Transfer/tree/4c127315049a6aaca0661099c387c4dd5bcbcf1e) | Reusing binary 0/255 patches across epochs under a cache limit | CP26 inspired the [optional per-worker cache](TRAINING.md#reuse-targets-across-epochs). We verify its native windows and separately store class indices, supervision and bounds. This is independent of the NumPy scratch reduction below. |
 | [ericnyt, volreg 1.3 atlas](https://github.com/ericnyt/vesuvius-volreg-130-atlas/tree/1cfe2501d32bed079cd22d89124fcf0f7d58a73d) | Finding transform packages and inspecting pair-specific registration checks | A source of additional candidate fits. The results below use the public Vesuvius bucket, with no atlas-specific data or scores. |
 | [scan-bridge](https://github.com/Tyleresch/scan-bridge/tree/905cedad15d5da4b8fe1e33d23d266efceb9abbb) | Moving work between older and updated volume releases | Identifying the right scan pair comes before sampling. A matching array size alone does not establish a common coordinate frame. |
 

@@ -10,6 +10,7 @@
 
 - **Memory.** On 12 public grids the NumPy path used 32.65% less peak process memory in a paired replay of the old and new kernels. Savings depend on grid shape. [Method and raw runs](COMMUNITY.md#memory-of-the-numpy-path)
 - **Training.** The [standalone DataLoader example](TRAINING.md) distinguishes unknown voxels from known background. Dense and fast paths agreed on each of 13 CPU optimizer steps. Loading the 13 batches was 2.73× faster on the native path, excluding training.
+- **Repeated training.** On [CP26’s native PHerc0841 windows](TRAINING.md#native-pherc0841-replay) all 36 CT and mask hashes matched. A 256 KiB packed target cache held eight windows. Four epochs of our small CPU model took 0.463 s with caching and 0.643 s without it in fixed order. All 32 optimizer updates matched.
 - **Alignment.** An [optional CT-only adjustment](ADJUSTMENT.md) raised mean m7 mask agreement from 0.6393 to 0.6471 on 143 evaluation windows. It improved 25, left 108 unchanged and worsened 10. The default keeps the original fit.
 - **Comparison.** On [FÉNIX VII’s 12 regular grids](COMMUNITY.md), all three implementations matched the official evaluator at 5,013,504 locations. Median paired address-generation speedups vs its certified point routine were 13.53× with NumPy and 21.64× with the extension. This comparison excludes data loading. The FÉNIX implementation also handles arbitrary point lists and integrates with Villa.
 
@@ -31,7 +32,7 @@ ScrollWarp provides a separate preprocessing route. It reads the original file a
 
 ## Try two real windows
 
-**Notebook.** Open the [English notebook](examples/Quickstart.ipynb) in Jupyter or [Colab](https://colab.research.google.com/github/yatfu0912/scrollwarp/blob/main/examples/Quickstart.ipynb) and choose **Run all**. It verifies the pinned 0.2 source files, installs CPU packages in a temporary environment and downloads the two examples. You need internet access. Colab may ask you to sign in. The notebook was tested locally with Jupyter and Python 3.12. If your notebook blocks the embedded viewer, use the download link in its last cell.
+**Notebook.** Open the [English notebook](examples/Quickstart.ipynb) in Jupyter or [Colab](https://colab.research.google.com/github/yatfu0912/scrollwarp/blob/main/examples/Quickstart.ipynb) and choose **Run all**. It verifies the pinned 0.2 source files, installs CPU packages in a temporary environment and downloads the two examples. You need internet access. Colab may ask you to sign in. The notebook was tested locally with Jupyter and Python 3.12. It pins the [0.2 demonstration code](https://github.com/yatfu0912/scrollwarp/tree/5f4604a8fc6d5a4816ac6b8fdd8421e46bf86f0d). If your notebook blocks the embedded viewer, use the download link in its last cell.
 
 **Terminal.** Start in a clean Python environment. The examples were tested on Python 3.12.
 
@@ -122,12 +123,12 @@ The median paired Dice change is small (+0.0016). PHerc0814 has as many losses a
 | NumPy vs guarded tangent implementation | Same grids | 0.87× |
 | Native vs ScrollWarp dense, including local Zarr reads | 36 warm 48³ label pulls across three scrolls | **6.72×** |
 
-Both implementations matched all **18,355,130** discrete addresses in the upstream comparison across 13 r2 fits. The native path also matched direct evaluation on all **19,795,968** labels and validity flags in the 179-window experiment. These are empirical checks on the tested inputs. The floating-point margin is heuristic. Timings cover neither network transfer nor model training.
+Both implementations matched all **18,355,130** discrete addresses in the upstream comparison across 13 r2 fits. The native path also matched direct evaluation on all **19,795,968** labels and validity flags in the 179-window experiment. These are empirical checks on the tested inputs. The floating-point margin is heuristic. The table above excludes network transfer and model training. The [four-epoch test](TRAINING.md#four-epochs-on-a-cpu) includes model updates.
 
 [Run the tests and benchmarks](REPRODUCE.md) · [Per-window labels](results/surface/surface.csv) · [CT comparisons](results/ct36/ct.csv) · [Read timings](results/read/patches.csv) · [Native grids](results/native/blocks.csv) · [NumPy grids](results/numpy/blocks.csv)
 
 ## Credits and scope
 
-An independent, AI-assisted project. OpenAI Codex helped develop the implementation, experiments, tests and documentation. The problem, test centres and guarded tangent idea come from [vivogf’s report](https://github.com/ScrollPrize/villa/issues/3213). [milkem223](https://github.com/ScrollPrize/villa/issues/3213#issuecomment-8188664951) clarified the forward sampling direction. The Vesuvius team produced the registrations, predictions and reference evaluator. ScrollWarp contributes the sampling implementation, guarded second-order method, multiscale training example and local CT adjustment. See [community work and credits](COMMUNITY.md) for the pinned projects and benchmark designs.
+An independent, AI-assisted project. OpenAI Codex helped develop the implementation, experiments, tests and documentation. The problem, test centres and guarded tangent idea come from [vivogf’s report](https://github.com/ScrollPrize/villa/issues/3213). [milkem223](https://github.com/ScrollPrize/villa/issues/3213#issuecomment-8188664951) clarified the forward sampling direction. The Vesuvius team produced the registrations, predictions and reference evaluator. ScrollWarp contributes the sampling implementation, guarded second-order method, multiscale training example and local CT adjustment. Gabriele Nassar’s CP26 motivated target packing and supplied the native test plan. See [community work and credits](COMMUNITY.md) for the pinned projects and benchmark designs.
 
 [MIT](LICENSE) covers the original software. The data providers retain their rights in the inputs. No scan chunks, model weights, private metadata or filled-in viewers are distributed here. See [data credits and terms](REPRODUCE.md#data-credits).
