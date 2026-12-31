@@ -116,7 +116,7 @@ def test_notebook_pins_the_demo_without_distributing_outputs():
             compile(text, str(path), "exec")
         sources.append(text)
     source = "\n".join(sources)
-    assert "5f4604a8fc6d5a4816ac6b8fdd8421e46bf86f0d" in source
+    assert "a8f371a42fd3beb6288ae49e78a6d7abe2d0e352" in source
     assert 'sandbox="allow-scripts"' in source and "allow-same-origin" not in source
     assert '"--set", "adjust-demo"' in source and '"examples/demo.py", "--refine"' in source
     assert not any("\u4e00" <= c <= "\u9fff" for c in source)

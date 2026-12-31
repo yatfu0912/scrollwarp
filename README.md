@@ -31,7 +31,7 @@ ScrollWarp reads the original r2 file and evaluates the forward map from each mo
 
 ## Try two real windows
 
-**Notebook.** Open the [English notebook](examples/Quickstart.ipynb) in Jupyter or [Colab](https://colab.research.google.com/github/yatfu0912/scrollwarp/blob/main/examples/Quickstart.ipynb) and choose **Run all**. It checks the [pinned source files](https://github.com/yatfu0912/scrollwarp/tree/5f4604a8fc6d5a4816ac6b8fdd8421e46bf86f0d), installs CPU packages in a temporary environment and downloads the two examples. You need internet access. Colab may ask you to sign in. The notebook was tested locally with Jupyter and Python 3.12. If your notebook blocks the embedded viewer, use the download link in its last cell.
+**Notebook.** Open the [English notebook](examples/Quickstart.ipynb) in Jupyter or [Colab](https://colab.research.google.com/github/yatfu0912/scrollwarp/blob/main/examples/Quickstart.ipynb) and choose **Run all**. It checks the [pinned source files](https://github.com/yatfu0912/scrollwarp/tree/a8f371a42fd3beb6288ae49e78a6d7abe2d0e352), installs CPU packages in a temporary environment and downloads the two examples. You need internet access. Colab may ask you to sign in. The notebook was tested locally with Jupyter and Python 3.12. If your notebook blocks the embedded viewer, use the download link in its last cell.
 
 **Terminal.** Start in a clean Python environment. The examples were tested on Python 3.12.
 
