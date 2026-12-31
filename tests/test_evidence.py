@@ -20,33 +20,6 @@ def digest(path):
     return hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
 
 
-def test_peer_benchmark_uses_each_grid_and_all_repetitions():
-    report = load("peer/benchmark.json")
-    rows, stats = report["rows"], report["summary"]
-    assert report["batch"] == 8192 and report["repeats"] == 5 and report["warmups"] == 1
-    assert len(rows) == len({(x["paper"], x["id"]) for x in rows}) == 12
-    assert Counter(q["paper"] for q in rows) == {"PHerc0841": 4, "PHerc0814": 4, "PHerc0139": 4}
-    assert sum(x["points"] for x in rows) == stats["points"] == 5_013_504
-    for filename in ("transform.py", "grid.cpp"):
-        assert report["sha256"][filename] == digest(ROOT / "scrollwarp" / filename)
-    for method in ("fenix", "numpy", "native"):
-        rss = load(f"peer/rss-{method}.json")
-        assert rss["method"] == method and rss["grids"] == len(rows)
-        assert rss["prebuilt_points"] and not rss["reference_evaluated"]
-        assert 0 < rss["initial_peak_kib"] <= rss["peak_kib"]
-        assert rss["sha256"] == report["sha256"]
-        assert sum(x["mismatches"][method] for x in rows) == stats["mismatches"][method] == 0
-        count = sum(x["fallback"][method] for x in rows)
-        assert count == stats["fallbacks"][method] == (13326 if method == "fenix" else 91)
-        for row in rows:
-            times = row["raw_ms"][method]
-            assert len(times) == 5 and min(times) > 0 and median(times) == row["median_ms"][method]
-            assert row["shape_zyx"] in ([64]*3, [96]*3) and row["points"] == row["shape_zyx"][0]**3
-        if method != "fenix":
-            ratios = [r["median_ms"]["fenix"]/r["median_ms"][method] for r in rows]
-            assert median(ratios) == pytest.approx(stats["paired_speedup_over_fenix"][method]["median"])
-
-
 def test_training_record_is_consistent():
     run = load("train_smoke.json")
     assert run["manifest_sha256"] == digest(RESULTS/"viewer_inputs.json")
@@ -129,22 +102,6 @@ def test_quick_start_in_english_and_strict_subsets():
     assert manifest("adjust-pilot").items() < manifest("adjust").items()
 
 
-def test_peak_memory_pairs_change_only_the_grid_source():
-    runs = {v: [load(f"peer/memory/{v}-{i}.json") for i in range(1, 4)]
-            for v in ("old", "new")}
-    for a, b in zip(runs["old"], runs["new"]):
-        assert a["method"] == b["method"] == "numpy"
-        assert a["grids"] == b["grids"] == 12
-        assert a["prebuilt_points"] and b["prebuilt_points"]
-        assert a["sha256"]["transform.py"].startswith("c3f9811a")
-        assert b["sha256"]["transform.py"] == digest(ROOT/"scrollwarp/transform.py")
-        assert set(a["sha256"].items()) ^ set(b["sha256"].items()) == {
-            ("transform.py", r["sha256"]["transform.py"]) for r in (a, b)}
-    before, after = [median(r["peak_kib"] for r in group) for group in runs.values()]
-    assert (before, after) == (229568, 154608)
-    assert round(100*(1-after/before), 2) == 32.65
-
-
 def test_notebook_pins_the_demo_without_distributing_outputs():
     path = ROOT / "examples/Quickstart.ipynb"
     book = json.loads(path.read_text(encoding="utf-8"))
@@ -164,3 +121,77 @@ def test_notebook_pins_the_demo_without_distributing_outputs():
     assert '"--set", "adjust-demo"' in source and '"examples/demo.py", "--refine"' in source
     assert not any("\u4e00" <= c <= "\u9fff" for c in source)
     assert "examples/Quickstart.ipynb" in (ROOT / "README.md").read_text(encoding="utf-8")
+
+
+def test_memory_replay_matches_surface_plan_and_sources():
+    import struct
+
+    report = load("memory.json")
+    plan = RESULTS / "surface/surface.csv"
+    assert report["plan_sha256"] == digest(plan)
+    assert report["manifest_sha256"] == digest(RESULTS / "surface/surface_inputs.json")
+    assert report["script_sha256"] == digest(ROOT / "examples/memory.py")
+    assert report["requested_threads"] == 1
+    assert report["shape_zyx"] == [48]*3 and report["step_zyx"] == [4]*3
+    with plan.open(newline="") as f:
+        rows = list(csv.DictReader(f))
+    assert report["grids"] == len(rows) == 179
+    assert report["points"] == sum(int(r["voxels"]) for r in rows) == 179*48**3
+    fits = [k.split("/")[0] for k in load("surface/surface_inputs.json") if k.endswith("/fit/transform.json")]
+    assert len(fits) == 3 and set(fits) == {r["scroll"] for r in rows}
+    counts = [int(r["fallback"]) for r in rows]
+    packed = b"".join(struct.pack("<Q", n) for n in counts)
+    runs = report["runs"]
+    assert [(r["pair"], r["version"]) for r in runs] == [
+        (1, "before"), (1, "after"), (2, "after"), (2, "before"), (3, "before"), (3, "after")]
+    # The first release and the full index arrays are not bundled in a source checkout.
+    sources = {"before": "c3f9811a0573b28c6618ebf49c408d8ec731d71dc139722dad4c982821d4f407",
+               "after": digest(ROOT / "scrollwarp/transform.py")}
+    check = runs[0]["check"]
+    assert check["zyx_int64_sha256"] == "4ed397fb75553ff4f1a3cfeb4ef25d3e9943cf363600e4200ecc1888928c305d"
+    assert check["fallbacks"] == sum(counts) == 9080
+    assert check["fallback_sha256"] == hashlib.sha256(packed).hexdigest()
+    for run in runs:
+        assert run["check"] == check
+        assert run["transform_sha256"] == sources[run["version"]]
+        assert 0 < run["initial_peak_kib"] <= run["peak_kib"]
+    peaks = {v: median(r["peak_kib"] for r in runs if r["version"] == v) for v in sources}
+    assert report["median_peak_kib"] == peaks
+    before, after = peaks["before"], peaks["after"]
+    claim = f"{before:,} to {after:,} KiB ({1-after/before:.2%})"
+    assert claim in (ROOT / "REPRODUCE.md").read_text(encoding="utf-8")
+
+
+def test_overview_matches_raw_reads_evaluation_and_readme():
+    from examples.overview import measures
+
+    speed, scrolls, study, changes = measures(RESULTS)
+    ratios = {}
+    with (RESULTS / "read/patches.csv").open(newline="") as f:
+        for row in csv.DictReader(f):
+            dense, fast = (median(float(row[f"{m}_ms_{i}"]) for i in range(1, 6))
+                           for m in ("dense", "fast"))
+            ratios.setdefault(row["scroll"], []).append(dense/fast)
+    assert len(ratios) == 3 and all(len(v) == 12 for v in ratios.values())
+    assert scrolls == pytest.approx({k: median(v) for k, v in ratios.items()})
+    assert speed == pytest.approx(median(x for group in ratios.values() for x in group))
+
+    with (RESULTS / "adjust/windows.csv").open(newline="") as f:
+        rows = [r for r in csv.DictReader(f) if r["split"] == "evaluation"]
+    assert study["windows"] == len(rows) == 143
+    scores = {}
+    for method in ("spline", "adjusted"):
+        values = [2*int(r[method+"_intersection"])/(int(r["target_count"])+int(r[method+"_count"]))
+                  for r in rows]
+        assert study[method]["mean"] == pytest.approx(sum(values)/len(rows))
+        scores[method] = values
+    deltas = [a-b for a, b in zip(scores["adjusted"], scores["spline"])]
+    assert changes == [sum(d > 0 for d in deltas), deltas.count(0), sum(d < 0 for d in deltas)]
+
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    assert "(results/figures/overview.png)" in readme
+    assert (RESULTS / "figures/overview.png").read_bytes().startswith(b"\x89PNG\r\n\x1a\n")
+    assert f"{speed:.2f}× faster" in readme and "[36 windows]" in readme
+    improved, unchanged, declined = changes
+    assert f"{improved} of {len(rows)} evaluation windows" in readme
+    assert f"{unchanged} unchanged" in readme and f"reduced agreement in {declined}" in readme

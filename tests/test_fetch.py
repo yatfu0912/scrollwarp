@@ -19,6 +19,15 @@ def test_manifest_subsets():
     demo, viewer, all_files = map(fetch.manifest, ("demo", "viewer", "all"))
     assert len(demo) == 19 and len(viewer) == 205
     assert demo.items() < viewer.items() < all_files.items()
+    assert all_files == fetch.manifest("surface") | fetch.manifest("ct")
+
+
+def test_fits_selects_only_three_verified_surface_registrations():
+    fits = fetch.manifest("fits")
+    assert len(fits) == 3
+    assert {key.split("/")[0] for key in fits} == {"PHerc0841", "PHerc0814", "PHerc0500P2"}
+    assert all(key.endswith("-r2/fit/transform.json") for key in fits)
+    assert fits.items() < fetch.manifest("surface").items()
 
 
 @pytest.mark.parametrize("key", ["../chunk", "/tmp/file", "PHerc1/../outside",

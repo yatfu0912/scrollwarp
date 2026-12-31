@@ -88,7 +88,7 @@ For global grid-aligned arrays, use `levels` for `step_zyx` and `source_step_zyx
 python examples/fetch.py --set adjust
 python examples/refinement.py --out local/adjust
 python examples/demo.py --study --out local/all-windows.html
-python examples/compare_figure.py --out local/comparison.png
+python examples/overview.py --out local/overview.png
 ```
 
 The self-contained [manifest](results/adjust/inputs.json) covers 1,109 public objects (about 1.05 GB including the two CT levels and surface masks). No entire scan is needed. For a 36-window run use `--set adjust-pilot`, `--subset pilot` and `--all --refine` respectively. The figure script reads the checked-in aggregate tables only. [Data credits and license conditions](REPRODUCE.md#data-credits)

@@ -24,6 +24,9 @@ SETS = dict(demo="demo_inputs.json", viewer="viewer_inputs.json",
 
 
 def manifest(name):
+    if name == "fits":
+        return {key: digest for key, digest in manifest("surface").items()
+                if key.endswith("/fit/transform.json")}
     entries = {}
     for group in ("surface", "ct") if name == "all" else (name,):
         source = json.loads((RESULTS / SETS[group]).read_text())
@@ -97,7 +100,7 @@ def prepare(root, name, workers, verify_only):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--set", choices=[*SETS, "all"], default="demo")
+    p.add_argument("--set", choices=[*SETS, "fits", "all"], default="demo")
     p.add_argument("--cache", type=Path, default=Path("local/data"))
     p.add_argument("--workers", type=int, choices=range(1, 7), default=6)
     p.add_argument("--verify-only", action="store_true", help="never download or write")

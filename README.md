@@ -1,26 +1,25 @@
 # ScrollWarp
 
-**Reuse papyrus labels from one CT scan on another.** ScrollWarp samples discrete class IDs through an existing nonlinear registration, keeps the target scan on its original grid and marks out-of-bounds voxels. It works on a CPU with NumPy or an optional C++ loop.
+**Transfer papyrus surface labels between CT scans without resampling the target CT.** ScrollWarp reads a published nonlinear registration, copies integer class IDs onto the target grid and flags positions outside the source. Researchers can reuse surface annotations for sheet segmentation before flattening and ink detection.
 
-**[Open the demo in Colab](https://colab.research.google.com/github/yatfu0912/scrollwarp/blob/main/examples/Quickstart.ipynb)** · [View the notebook](examples/Quickstart.ipynb) · [Run locally](#try-two-real-windows) · [Export Zarr](#export-a-patch) · [Train with masks](TRAINING.md) · [Local CT adjustment](ADJUSTMENT.md) · [GitHub comparisons](COMMUNITY.md) · [Reproduce](REPRODUCE.md)
+**[Open the demo in Colab](https://colab.research.google.com/github/yatfu0912/scrollwarp/blob/main/examples/Quickstart.ipynb)** · [View the notebook](examples/Quickstart.ipynb) · [Run locally](#try-two-real-windows) · [Export Zarr](#export-a-patch) · [Train with masks](TRAINING.md) · [Local CT adjustment](ADJUSTMENT.md) · [Reproduce](REPRODUCE.md)
 
-![CPU address timings across twelve public grids and the distribution of overlap changes in 143 evaluation windows](results/figures/comparison.png)
+![ScrollWarp native versus dense label reads on three scrolls and the effects of optional local CT adjustment on mask agreement](results/figures/overview.png)
 
-**What changed in 0.2**
+## What ScrollWarp does
 
-- **Memory.** On 12 public grids the NumPy path used 32.65% less peak process memory in a paired replay of the old and new kernels. Savings depend on grid shape. [Method and raw runs](COMMUNITY.md#memory-of-the-numpy-path)
-- **Training.** The [standalone DataLoader example](TRAINING.md) distinguishes unknown voxels from known background. Dense and fast paths agreed on each of 13 CPU optimizer steps. Loading the 13 batches was 2.73× faster on the native path, excluding training.
-- **Repeated training.** On [CP26’s native PHerc0841 windows](TRAINING.md#native-pherc0841-replay) all 36 CT and mask hashes matched. A 256 KiB packed target cache held eight windows. Four epochs of our small CPU model took 0.463 s with caching and 0.643 s without it in fixed order. All 32 optimizer updates matched.
-- **Alignment.** An [optional CT-only adjustment](ADJUSTMENT.md) raised mean m7 mask agreement from 0.6393 to 0.6471 on 143 evaluation windows. It improved 25, left 108 unchanged and worsened 10. The default keeps the original fit.
-- **Comparison.** On [FÉNIX VII’s 12 regular grids](COMMUNITY.md), all three implementations matched the official evaluator at 5,013,504 locations. Median paired address-generation speedups vs its certified point routine were 13.53× with NumPy and 21.64× with the extension. This comparison excludes data loading. The FÉNIX implementation also handles arbitrary point lists and integrates with Villa.
+- **Preserves discrete labels.** The accelerated sampler and full spline evaluation returned the same labels and validity flags at all 19,795,968 tested positions in [179 windows across three scrolls](#what-changes-on-real-scans).
+- **Speeds up repeated sampling.** Reading 48³ patches from warm local Zarr storage was **6.72× faster** with ScrollWarp’s native loop than with its dense sampler, by median paired ratio across [36 windows](REPRODUCE.md#timing-protocol). This includes decompression and label gathering.
+- **Checks local alignment.** The [optional CT adjustment](ADJUSTMENT.md) improved agreement between predicted masks in 25 of 143 evaluation windows. It left 108 unchanged and reduced agreement in 10. The published registration is the default.
+- **Keeps unknown voxels out of training.** The [training example](TRAINING.md) separates unlabelled regions from known background. An optional 256 KiB target cache held eight 64³ binary windows and reproduced all 32 optimizer updates of the [uncached CPU run](TRAINING.md#four-epochs-on-a-cpu).
 
-[Original implementation and measurement tables](https://github.com/yatfu0912/scrollwarp/tree/3211fa7fcfbc952ecc177d176f06f9ea98b645d4) · [Current method](METHOD.md)
+[Sampling method](METHOD.md) · [Reproduction instructions](REPRODUCE.md) · [Original measurements](https://github.com/yatfu0912/scrollwarp/tree/3211fa7fcfbc952ecc177d176f06f9ea98b645d4)
 
 ## The problem on PHerc0841
 
 [Villa issue 3213](https://github.com/ScrollPrize/villa/issues/3213) asks how to sample labels with the r2 registration from scan `20260319124803` to `20250821151531`. The [affine reader at the tested revision](https://github.com/ScrollPrize/villa/blob/9ee16ebed686ee367225fb700c64758f603a9459/vesuvius/src/vesuvius/data/affine.py#L51-L69) rejects schema 1.3.0. Reading only the matrix would discard part of the map.
 
-ScrollWarp provides a separate preprocessing route. It reads the original file and pulls fixed-scan labels onto the moving image grid. It leaves the CT on its native grid and never averages class IDs. This can supply aligned targets for tracing sheets before flattening and ink detection.
+ScrollWarp reads the original r2 file and evaluates the forward map from each moving-grid point to the fixed scan. It writes the nearest fixed label and a separate validity flag to a Zarr group. No change to the training loader is required to export a patch.
 
 | Same r2 file, PHerc0841 | Observed result |
 | --- | --- |
@@ -32,7 +31,7 @@ ScrollWarp provides a separate preprocessing route. It reads the original file a
 
 ## Try two real windows
 
-**Notebook.** Open the [English notebook](examples/Quickstart.ipynb) in Jupyter or [Colab](https://colab.research.google.com/github/yatfu0912/scrollwarp/blob/main/examples/Quickstart.ipynb) and choose **Run all**. It verifies the pinned 0.2 source files, installs CPU packages in a temporary environment and downloads the two examples. You need internet access. Colab may ask you to sign in. The notebook was tested locally with Jupyter and Python 3.12. It pins the [0.2 demonstration code](https://github.com/yatfu0912/scrollwarp/tree/5f4604a8fc6d5a4816ac6b8fdd8421e46bf86f0d). If your notebook blocks the embedded viewer, use the download link in its last cell.
+**Notebook.** Open the [English notebook](examples/Quickstart.ipynb) in Jupyter or [Colab](https://colab.research.google.com/github/yatfu0912/scrollwarp/blob/main/examples/Quickstart.ipynb) and choose **Run all**. It checks the [pinned source files](https://github.com/yatfu0912/scrollwarp/tree/5f4604a8fc6d5a4816ac6b8fdd8421e46bf86f0d), installs CPU packages in a temporary environment and downloads the two examples. You need internet access. Colab may ask you to sign in. The notebook was tested locally with Jupyter and Python 3.12. If your notebook blocks the embedded viewer, use the download link in its last cell.
 
 **Terminal.** Start in a clean Python environment. The examples were tested on Python 3.12.
 
@@ -129,6 +128,6 @@ Both implementations matched all **18,355,130** discrete addresses in the upstre
 
 ## Credits and scope
 
-An independent, AI-assisted project. OpenAI Codex helped develop the implementation, experiments, tests and documentation. The problem, test centres and guarded tangent idea come from [vivogf’s report](https://github.com/ScrollPrize/villa/issues/3213). [milkem223](https://github.com/ScrollPrize/villa/issues/3213#issuecomment-8188664951) clarified the forward sampling direction. The Vesuvius team produced the registrations, predictions and reference evaluator. ScrollWarp contributes the sampling implementation, guarded second-order method, multiscale training example and local CT adjustment. Gabriele Nassar’s CP26 motivated target packing and supplied the native test plan. See [community work and credits](COMMUNITY.md) for the pinned projects and benchmark designs.
+ScrollWarp is an independent, AI-assisted project. OpenAI Codex helped develop the implementation, experiments, tests and documentation. The Vesuvius Challenge team supplied the scans, registrations, predictions and reference evaluator. See [technical credits](COMMUNITY.md) and [data credits and terms](REPRODUCE.md#data-credits).
 
-[MIT](LICENSE) covers the original software. The data providers retain their rights in the inputs. No scan chunks, model weights, private metadata or filled-in viewers are distributed here. See [data credits and terms](REPRODUCE.md#data-credits).
+The [MIT license](LICENSE) covers the original software. Data providers retain their rights to the inputs. The repository contains code, aggregate figures and measurement records. It omits scan chunks, model weights, private metadata and filled-in viewers.
